@@ -1,0 +1,2484 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>DUSK SYNDICATE — 3 600 ЛИНИЙ • HIGH VOLATILITY</title>
+  <style>
+    :root {
+      --bg-obsidian: #090a0f;
+      --bg-charcoal: #12151f;
+      --bg-gunmetal: #1c2130;
+      --panel-glass: rgba(18, 21, 31, 0.82);
+      --border-hair: rgba(216, 180, 108, 0.22);
+      --border-gold: rgba(242, 213, 148, 0.52);
+      --gold: #d8b46c;
+      --gold-hi: #f2d594;
+      --gold-dim: #8f7238;
+      --crimson: #d93848;
+      --amber: #ff6b35;
+      --ivory: #f3f1eb;
+      --muted: #8f96a8;
+      --font: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', Roboto, system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg-obsidian);
+      color: var(--ivory);
+      font-family: var(--font);
+      touch-action: manipulation;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    /* Oversized Camera Stage (-12% bleed for smooth zoom without edge reveal) */
+    .app-viewport {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg-obsidian);
+    }
+
+    .camera-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transform-origin: 50% 50%;
+      transform: translate3d(0, 0, 0) scale(1);
+      transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .camera-stage.shake {
+      animation: impactShake 0.4s ease-in-out;
+    }
+    @keyframes impactShake {
+      0%, 100% { filter: brightness(1); }
+      20% { filter: brightness(1.15); margin-left: -4px; margin-top: 3px; }
+      45% { margin-left: 4px; margin-top: -3px; }
+      72% { margin-left: -2px; margin-top: 2px; }
+    }
+
+    .dusk-bg {
+      position: absolute;
+      inset: -12%;
+      width: 124%;
+      height: 124%;
+      z-index: 0;
+      pointer-events: none;
+      object-fit: cover;
+    }
+
+    .bg-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 50% 42%, transparent 34%, rgba(6, 7, 11, 0.78) 100%);
+    }
+
+    #ambient-canvas {
+      position: absolute;
+      inset: -12%;
+      width: 124%;
+      height: 124%;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .heat-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 44;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(ellipse at 50% 50%, transparent 28%, rgba(217, 56, 72, 0.36) 66%, rgba(255, 107, 53, 0.68) 100%);
+      transition: opacity 0.42s ease;
+    }
+    .heat-vignette.active {
+      opacity: 1;
+      animation: heatBreathe 0.68s ease-in-out infinite alternate;
+    }
+    @keyframes heatBreathe {
+      from { filter: brightness(0.92); }
+      to { filter: brightness(1.18); }
+    }
+
+    #fire-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    /* Main Cabinet Layout */
+    .cabinet {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 460px;
+      height: 100dvh;
+      max-height: 920px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 5px;
+      padding: max(6px, env(safe-area-inset-top)) 10px max(8px, env(safe-area-inset-bottom));
+    }
+
+    /* Top Architectural HUD */
+    .hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 9px;
+      border-radius: 10px;
+      background: var(--panel-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-hair);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .hud-brand { display: flex; flex-direction: column; line-height: 1.08; min-width: 0; }
+    .hud-title {
+      font-size: 11.5px; font-weight: 800; letter-spacing: 0.12em;
+      background: linear-gradient(180deg, #fff6df 0%, var(--gold-hi) 48%, var(--gold) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      white-space: nowrap;
+    }
+    .hud-sub {
+      font-size: 8.5px; font-weight: 600; letter-spacing: 0.06em; color: var(--muted);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 132px;
+    }
+
+    .bal-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 3px 4px 3px 9px; border-radius: 8px;
+      background: rgba(9, 10, 15, 0.76);
+      border: 1px solid var(--border-hair);
+      flex-shrink: 0;
+    }
+    .bal-lbl { font-size: 7.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; display: block; line-height: 1; }
+    .bal-val { font-size: 12.5px; font-weight: 700; color: var(--gold-hi); line-height: 1.15; }
+    .btn-plus {
+      width: 22px; height: 22px; border-radius: 6px;
+      border: 1px solid var(--border-gold);
+      background: linear-gradient(180deg, rgba(216, 180, 108, 0.24), rgba(216, 180, 108, 0.06));
+      color: var(--gold-hi); font-size: 14px; font-weight: 600;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .btn-plus:active { transform: scale(0.92); }
+
+    .hud-tools { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .t-btn {
+      height: 28px; min-width: 28px; padding: 0 8px;
+      border-radius: 7px; border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.04); color: var(--ivory);
+      font-size: 10px; font-weight: 600; letter-spacing: 0.04em;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .t-btn:active { transform: scale(0.94); }
+    .t-btn.active { border-color: var(--border-gold); color: var(--gold-hi); background: rgba(216, 180, 108, 0.14); }
+
+    /* Meta Row */
+    .meta-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .ways-badge {
+      padding: 3px 8px; border-radius: 5px;
+      background: rgba(18, 21, 31, 0.85);
+      border: 1px solid var(--border-hair);
+      color: var(--gold-hi); font-size: 9px; font-weight: 700;
+      letter-spacing: 0.09em; white-space: nowrap;
+    }
+    .fs-pill {
+      padding: 3px 9px; border-radius: 5px; font-size: 9px; font-weight: 800;
+      border: 1px solid rgba(217, 56, 72, 0.7);
+      background: linear-gradient(90deg, rgba(217, 56, 72, 0.35), rgba(120, 18, 30, 0.65));
+      color: var(--ivory); letter-spacing: 0.08em; white-space: nowrap;
+    }
+    .spd-pills {
+      display: inline-flex; background: rgba(18, 21, 31, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 6px; padding: 2px; gap: 2px;
+    }
+    .spd-pill {
+      padding: 2px 7px; border-radius: 4px; border: none;
+      background: transparent; color: var(--muted);
+      font-size: 9px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .spd-pill.active {
+      background: linear-gradient(180deg, rgba(216, 180, 108, 0.3), rgba(216, 180, 108, 0.12));
+      color: var(--gold-hi);
+      box-shadow: inset 0 0 0 1px rgba(242, 213, 148, 0.38);
+    }
+
+    /* Multiplier Bar: ×1 to ×1024 */
+    .mult-track {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 2.5px; padding: 3.5px 4.5px; border-radius: 8px;
+      background: var(--panel-glass);
+      border: 1px solid var(--border-hair);
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .mult-track::-webkit-scrollbar { display: none; }
+    .m-chip {
+      flex: 1 0 auto; min-width: 25px; text-align: center;
+      padding: 2px 2px; border-radius: 4px; font-size: 9px; font-weight: 700;
+      color: var(--muted); background: rgba(255, 255, 255, 0.025);
+      border: 1px solid transparent; transition: all 0.2s ease;
+    }
+    .m-chip.passed { color: var(--gold); background: rgba(216, 180, 108, 0.1); border-color: rgba(216, 180, 108, 0.22); }
+    .m-chip.active {
+      color: #090a0f;
+      background: linear-gradient(180deg, #fff4d2 0%, var(--gold-hi) 48%, var(--gold) 100%);
+      border-color: #fff6df;
+      box-shadow: 0 0 12px rgba(216, 180, 108, 0.55);
+      transform: scale(1.07); z-index: 2; font-weight: 800;
+    }
+
+    /* Architectural Beveled Metallic Frame (NO SIDE LEVER) */
+    .vault-frame {
+      position: relative;
+      width: 100%;
+      padding: 14px 6px 7px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #1d2232 0%, #111520 50%, #0a0c12 100%);
+      border: 1px solid var(--border-gold);
+      box-shadow:
+        0 18px 42px rgba(0, 0, 0, 0.72),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        inset 0 -1px 0 rgba(216, 180, 108, 0.2);
+      transition: box-shadow 0.35s ease, border-color 0.35s ease;
+    }
+    .vault-frame.bonus-active {
+      border-color: rgba(217, 56, 72, 0.85);
+      box-shadow:
+        0 18px 42px rgba(0, 0, 0, 0.76),
+        0 0 26px rgba(217, 56, 72, 0.38),
+        inset 0 1px 0 rgba(255, 195, 200, 0.24);
+    }
+
+    .marquee {
+      position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+      padding: 2px 14px; border-radius: 4px;
+      background: linear-gradient(180deg, #1d2232 0%, #0d1018 100%);
+      border: 1px solid var(--border-gold);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
+      white-space: nowrap; z-index: 6;
+    }
+    .marquee b {
+      display: block; font-size: 9px; font-weight: 800; letter-spacing: 0.16em;
+      color: var(--gold-hi); line-height: 1.2;
+    }
+
+    /* Recessed Dark Reel Channels */
+    .stage-inner {
+      position: relative; width: 100%; border-radius: 9px;
+      background: #06070b;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 4px; overflow: hidden; cursor: pointer;
+      box-shadow: inset 0 8px 20px rgba(0, 0, 0, 0.9);
+    }
+
+    .reels-row {
+      display: grid; grid-template-columns: repeat(6, 1fr);
+      gap: 3px; align-items: center; width: 100%;
+      position: relative; z-index: 2;
+    }
+
+    .reel-col {
+      position: relative; width: 100%; overflow: hidden;
+      border-radius: 5px;
+      background: linear-gradient(180deg, #0b0e16 0%, #141926 50%, #0b0e16 100%);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: inset 0 10px 14px -8px rgba(0, 0, 0, 0.9), inset 0 -10px 14px -8px rgba(0, 0, 0, 0.9);
+      transition: filter 0.3s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .reel-col.dim-ant { filter: brightness(0.36) saturate(0.55); }
+    .reel-col.fire-active {
+      border-color: var(--gold-hi);
+      box-shadow: inset 0 0 16px rgba(255, 107, 53, 0.6), 0 0 20px rgba(217, 56, 72, 0.85);
+      filter: brightness(1.1); z-index: 5;
+    }
+
+    .reel-strip {
+      position: absolute; left: 0; top: 0; width: 100%;
+      display: flex; flex-direction: column;
+      will-change: transform; transform: translate3d(0, 0, 0);
+    }
+    .reel-strip.spinning-blur .sym-card {
+      filter: blur(0.85px) brightness(1.05);
+    }
+
+    .sym-slot {
+      width: 100%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; perspective: 460px; padding: 1.5px;
+    }
+
+    .sym-card {
+      width: 100%; height: 100%; border-radius: 5px;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden; transform-style: preserve-3d;
+      background: rgba(11, 13, 20, 0.72);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .sym-card img {
+      width: 100%; height: 100%; display: block;
+      object-fit: contain; pointer-events: none;
+    }
+
+    /* Brushed-Gold Animated Frame on Reels 3 & 4 */
+    .sym-card.gold-frame {
+      padding: 2px;
+      background: linear-gradient(135deg, #fff5d6 0%, #d8b46c 38%, #f8df9c 62%, #8c6a27 100%) !important;
+      box-shadow: 0 0 12px rgba(216, 180, 108, 0.72), inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+      animation: goldSheen 2.1s ease-in-out infinite;
+    }
+    @keyframes goldSheen {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.18); }
+    }
+
+    .sym-slot.sc-lit { z-index: 8; }
+    .sym-slot.sc-lit .sym-card {
+      animation: scPulse 0.44s ease-in-out infinite alternate;
+      box-shadow: 0 0 0 2px var(--gold-hi), 0 0 18px rgba(217, 56, 72, 0.72);
+      border-radius: 6px;
+    }
+    @keyframes scPulse {
+      from { transform: scale(1); filter: brightness(1.06); }
+      to { transform: scale(1.06); filter: brightness(1.26); }
+    }
+
+    .sym-slot.dimmed .sym-card { opacity: 0.22; }
+    .sym-slot.win-hl .sym-card {
+      z-index: 7; opacity: 1;
+      animation: winGlow 0.38s ease-in-out infinite alternate;
+      box-shadow: 0 0 0 2px var(--gold-hi), 0 0 14px rgba(216, 180, 108, 0.78);
+    }
+    @keyframes winGlow { from { transform: scale(1); } to { transform: scale(1.05); } }
+    .sym-slot.clearing .sym-card {
+      opacity: 0; transform: scale(0.45);
+      transition: opacity 0.24s ease, transform 0.24s ease;
+    }
+    .sym-slot.flipping .sym-card {
+      animation: flipToWild 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes flipToWild {
+      0% { transform: rotateY(0deg) scale(1); filter: brightness(1.15); }
+      48% { transform: rotateY(90deg) scale(1.12); filter: brightness(1.85); }
+      100% { transform: rotateY(0deg) scale(1); filter: brightness(1); }
+    }
+    .sym-slot.tumble-in {
+      animation: tumbleIn var(--t-dur, 360ms) cubic-bezier(0.22, 1.1, 0.36, 1) forwards;
+    }
+    @keyframes tumbleIn {
+      0% { transform: translate3d(0, var(--t-from, -110%), 0); }
+      100% { transform: translate3d(0, 0, 0); }
+    }
+
+    /* Floating Win & Modifier Ribbon */
+    .pop-layer { position: absolute; inset: 0; pointer-events: none; z-index: 12; overflow: hidden; }
+    .float-win {
+      position: absolute; transform: translate(-50%, -50%);
+      padding: 3px 10px; border-radius: 6px;
+      background: linear-gradient(180deg, #fff3cf, var(--gold));
+      border: 1px solid #fff8e2;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.8);
+      color: #090a0f; font-size: 11.5px; font-weight: 800; white-space: nowrap;
+      animation: floatUp 1.05s ease-out forwards;
+    }
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translate(-50%, -10%) scale(0.84); }
+      20% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+      82% { opacity: 1; transform: translate(-50%, -95%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -128%) scale(0.95); }
+    }
+
+    .event-ribbon {
+      position: absolute; left: 50%; top: 50%;
+      transform: translate(-50%, -50%) scale(0.88);
+      padding: 8px 18px; border-radius: 6px;
+      background: linear-gradient(180deg, rgba(217, 56, 72, 0.94), rgba(124, 20, 32, 0.96));
+      border: 1px solid var(--gold-hi);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.82);
+      color: var(--ivory); font-size: 11.5px; font-weight: 800;
+      letter-spacing: 0.12em; text-align: center; white-space: nowrap;
+      z-index: 15; opacity: 0; pointer-events: none; transition: all 0.24s ease;
+    }
+    .event-ribbon.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+    /* Transparent Ways Receipt Strip */
+    .receipt {
+      min-height: 28px; padding: 4px 10px; border-radius: 8px;
+      background: var(--panel-glass);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex; align-items: center; justify-content: center;
+      text-align: center; font-size: 10px; font-weight: 500; line-height: 1.25;
+      color: var(--muted); word-break: break-word;
+    }
+    .receipt strong { color: var(--gold-hi); font-weight: 700; }
+    .receipt.win {
+      background: rgba(216, 180, 108, 0.14);
+      border-color: var(--border-gold);
+      color: var(--ivory);
+    }
+
+    /* Sleek Modern Control Dock */
+    .dock {
+      display: grid; grid-template-columns: 1fr auto 1fr;
+      align-items: center; gap: 8px; padding: 7px 9px;
+      border-radius: 12px;
+      background: var(--panel-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-hair);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.56);
+    }
+
+    .dock-col { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .bet-box {
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(9, 10, 15, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 8px; padding: 2px;
+    }
+    .bet-btn {
+      width: 26px; height: 26px; border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--ivory); font-size: 15px; font-weight: 600; cursor: pointer;
+    }
+    .bet-btn:active { background: rgba(216, 180, 108, 0.22); color: var(--gold-hi); }
+    .bet-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+    .bet-lbl { text-align: center; line-height: 1.05; }
+    .bet-lbl small { display: block; font-size: 7.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; }
+    .bet-lbl span { font-size: 12px; font-weight: 700; color: var(--ivory); }
+
+    .ante-btn {
+      height: 24px; border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted); font-size: 9.5px; font-weight: 700;
+      letter-spacing: 0.05em; cursor: pointer; transition: all 0.16s ease;
+    }
+    .ante-btn.on {
+      background: rgba(217, 56, 72, 0.28);
+      border-color: rgba(217, 56, 72, 0.8);
+      color: #ffd0d5;
+    }
+    .ante-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* Refined Primary SPIN Button */
+    .btn-spin {
+      width: 68px; height: 68px; border-radius: 50%;
+      border: 1.5px solid var(--gold-hi);
+      background: radial-gradient(circle at 32% 24%, #fce7b2 0%, #d8b46c 48%, #8b6a24 100%);
+      color: #090a0f; font-size: 11px; font-weight: 800; letter-spacing: 0.1em;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 0 6px 20px rgba(216, 180, 108, 0.34), inset 0 1px 1px rgba(255, 255, 255, 0.72);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .btn-spin:active { transform: scale(0.94); }
+    .btn-spin.stop-mode {
+      border-color: #ff99a2;
+      background: radial-gradient(circle at 32% 24%, #f26470 0%, #d93848 52%, #7d1722 100%);
+      color: var(--ivory);
+      box-shadow: 0 6px 20px rgba(217, 56, 72, 0.45);
+    }
+    .btn-spin.auto-mode {
+      border-color: #93c5fd;
+      background: radial-gradient(circle at 32% 24%, #60a5fa 0%, #2563eb 55%, #1e3a8a 100%);
+      color: var(--ivory);
+    }
+    .btn-spin small { font-size: 8.5px; font-weight: 700; margin-top: 1px; opacity: 0.9; }
+
+    .dock-right { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .chip-btn {
+      height: 26px; border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.045);
+      color: var(--ivory); font-size: 9.5px; font-weight: 700; cursor: pointer;
+    }
+    .chip-btn:active { background: rgba(255, 255, 255, 0.12); }
+    .chip-btn.bonus {
+      grid-column: 1 / -1; height: 24px;
+      border-color: rgba(216, 180, 108, 0.52);
+      background: linear-gradient(90deg, rgba(216, 180, 108, 0.22), rgba(217, 56, 72, 0.28));
+      color: var(--gold-hi); letter-spacing: 0.07em;
+    }
+    .chip-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .demo-foot {
+      text-align: center; font-size: 7.5px; font-weight: 600;
+      letter-spacing: 0.12em; color: rgba(143, 150, 168, 0.68);
+      text-transform: uppercase;
+    }
+
+    /* Modals */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(5, 6, 10, 0.86);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 12px; z-index: 80; opacity: 0; pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .modal-bg.open { opacity: 1; pointer-events: auto; }
+    .modal {
+      width: 100%; max-width: 430px; max-height: 86dvh; overflow-y: auto;
+      border-radius: 14px; padding: 14px;
+      background: linear-gradient(180deg, #161a26 0%, #0c0e15 100%);
+      border: 1px solid var(--border-gold);
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.85);
+      color: var(--ivory);
+    }
+    .modal-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 9px; margin-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+    }
+    .modal-title { font-size: 14px; font-weight: 800; letter-spacing: 0.08em; color: var(--gold-hi); }
+    .modal-x {
+      width: 28px; height: 28px; border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05); color: var(--ivory);
+      font-weight: 700; cursor: pointer;
+    }
+
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 10px; }
+    .tab-btn {
+      padding: 7px 2px; border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: rgba(255, 255, 255, 0.035); color: var(--muted);
+      font-size: 10px; font-weight: 700; cursor: pointer;
+    }
+    .tab-btn.active {
+      background: rgba(216, 180, 108, 0.2);
+      border-color: var(--border-gold); color: var(--gold-hi);
+    }
+
+    .pt-row {
+      display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: center;
+      padding: 5px 8px; border-radius: 8px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.06); margin-bottom: 5px;
+    }
+    .pt-thumb {
+      width: 42px; height: 52px; border-radius: 5px; overflow: hidden;
+      background: #090a0f; border: 1px solid rgba(216, 180, 108, 0.24);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .pt-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .pt-name { font-size: 11px; font-weight: 700; color: var(--ivory); }
+    .pt-tiers { font-size: 9.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+    .pt-tiers b { color: var(--gold-hi); }
+
+    .rule-box {
+      padding: 9px 11px; border-radius: 9px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 10.5px; line-height: 1.45; color: var(--muted); margin-bottom: 9px;
+    }
+    .rule-box strong { color: var(--ivory); }
+
+    .test-box {
+      padding: 10px; border-radius: 9px;
+      background: rgba(217, 56, 72, 0.1);
+      border: 1px solid rgba(217, 56, 72, 0.34); margin-bottom: 9px;
+    }
+    .test-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin: 7px 0 8px; }
+    .tm-btn {
+      padding: 5px 2px; border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(9, 10, 15, 0.65); color: var(--muted);
+      font-size: 9.5px; font-weight: 700; cursor: pointer;
+    }
+    .tm-btn.active { background: var(--crimson); border-color: #ff99a2; color: var(--ivory); }
+
+    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 10px; }
+    .stat-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px; padding: 7px; text-align: center;
+    }
+    .stat-card small { display: block; font-size: 9px; color: var(--muted); }
+    .stat-card b { font-size: 13.5px; font-weight: 700; color: var(--gold-hi); }
+
+    .hist-item {
+      padding: 7px 9px; border-radius: 8px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 10px; margin-bottom: 5px; line-height: 1.4;
+    }
+    .hist-top { display: flex; justify-content: space-between; font-weight: 700; color: var(--ivory); }
+    .hist-win { color: var(--gold-hi); }
+    .hist-body { margin-top: 3px; color: var(--muted); border-top: 1px dashed rgba(255, 255, 255, 0.1); padding-top: 3px; }
+
+    .gold-btn {
+      width: 100%; padding: 10px; border-radius: 9px;
+      border: 1px solid var(--gold-hi);
+      background: linear-gradient(180deg, #f2d594 0%, #c49b46 100%);
+      color: #090a0f; font-size: 11.5px; font-weight: 800; letter-spacing: 0.06em; cursor: pointer;
+    }
+    .fire-btn {
+      width: 100%; padding: 10px; border-radius: 9px;
+      border: 1px solid rgba(255, 150, 120, 0.6);
+      background: linear-gradient(90deg, #b82938 0%, #d93848 55%, #e85d2a 100%);
+      color: var(--ivory); font-size: 11.5px; font-weight: 800; letter-spacing: 0.05em; cursor: pointer;
+    }
+    .sec-btn {
+      width: 100%; padding: 8px; border-radius: 8px; margin-top: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      background: rgba(255, 255, 255, 0.045); color: var(--ivory);
+      font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+
+    .auto-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 6px; }
+    .auto-opt {
+      padding: 12px 0; border-radius: 8px;
+      border: 1px solid var(--border-hair);
+      background: rgba(255, 255, 255, 0.045); color: var(--gold-hi);
+      font-size: 15px; font-weight: 800; cursor: pointer;
+    }
+
+    /* Wheel (8 sectors) */
+    .wheel-wrap { position: relative; width: 252px; height: 252px; margin: 10px auto 14px; }
+    .wheel-ptr { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); width: 26px; height: 28px; z-index: 5; }
+    .wheel-svg { width: 100%; height: 100%; border-radius: 50%; border: 2px solid var(--gold-hi); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.8); }
+
+    /* Vault Pick (3×3 Obsidian Lockbox) */
+    .safe-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+    .safe-box {
+      height: 76px; border-radius: 9px;
+      border: 1px solid var(--border-hair);
+      background: linear-gradient(180deg, #1d2232 0%, #0d1018 100%);
+      color: var(--gold-hi); font-size: 13px; font-weight: 800; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .safe-box.opened {
+      background: linear-gradient(180deg, rgba(216, 180, 108, 0.26), rgba(140, 106, 36, 0.34));
+      border-color: var(--gold-hi); color: var(--ivory); cursor: default;
+    }
+    .safe-box.opened.jackpot {
+      background: linear-gradient(180deg, rgba(217, 56, 72, 0.56), rgba(126, 20, 32, 0.72));
+      border-color: #ff9aa2;
+    }
+
+    /* Big/Mega/Epic Win Celebration */
+    .celebration {
+      position: fixed; inset: 0; background: rgba(6, 7, 11, 0.9);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 20px; z-index: 92;
+      opacity: 0; pointer-events: none; cursor: pointer; transition: opacity 0.25s ease;
+    }
+    .celebration.show { opacity: 1; pointer-events: auto; }
+    .cel-tier {
+      font-size: 32px; font-weight: 800; letter-spacing: 0.14em;
+      background: linear-gradient(180deg, #fff6df, var(--gold-hi), var(--gold));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 18px rgba(216, 180, 108, 0.55));
+    }
+    .cel-amt { font-size: 48px; font-weight: 800; color: var(--ivory); margin: 8px 0; text-shadow: 0 4px 20px rgba(0, 0, 0, 0.85); }
+    .cel-sub { font-size: 10.5px; color: var(--muted); letter-spacing: 0.09em; text-transform: uppercase; }
+
+    .toast {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%) translateY(-16px);
+      background: rgba(18, 21, 31, 0.96); border: 1px solid var(--border-gold); color: var(--gold-hi);
+      padding: 6px 14px; border-radius: 8px; font-size: 11px; font-weight: 700;
+      z-index: 98; opacity: 0; pointer-events: none; transition: all 0.22s ease; white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="app-viewport">
+    <div id="camera-stage" class="camera-stage">
+      <!-- Oversized Tokyo-Twilight Urban Skyline (-12% bleed) -->
+      <svg class="dusk-bg" viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="duskSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#07080d"/>
+            <stop offset="36%" stop-color="#111524"/>
+            <stop offset="68%" stop-color="#281a24"/>
+            <stop offset="100%" stop-color="#4c2320"/>
+          </linearGradient>
+          <radialGradient id="duskGlow" cx="50%" cy="72%" r="50%">
+            <stop offset="0%" stop-color="#d8b46c" stop-opacity="0.22"/>
+            <stop offset="46%" stop-color="#d93848" stop-opacity="0.14"/>
+            <stop offset="100%" stop-color="#090a0f" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="800" height="1000" fill="url(#duskSky)"/>
+        <ellipse cx="400" cy="720" rx="440" ry="270" fill="url(#duskGlow)"/>
+        <!-- Distant Metropolitan Silhouette -->
+        <g fill="#0c0f18" opacity="0.92">
+          <rect x="14" y="420" width="66" height="350"/>
+          <rect x="92" y="345" width="58" height="425"/>
+          <rect x="166" y="465" width="72" height="305"/>
+          <rect x="252" y="385" width="68" height="385"/>
+          <rect x="336" y="445" width="88" height="325"/>
+          <rect x="442" y="330" width="76" height="440"/>
+          <rect x="534" y="435" width="64" height="335"/>
+          <rect x="614" y="365" width="86" height="405"/>
+          <rect x="714" y="455" width="74" height="315"/>
+        </g>
+        <!-- Subtle Distant City Lights -->
+        <g fill="#f2d594" opacity="0.42">
+          <rect x="106" y="370" width="5" height="8"/><rect x="122" y="370" width="5" height="8"/>
+          <rect x="106" y="398" width="5" height="8"/><rect x="134" y="422" width="5" height="8"/>
+          <rect x="268" y="410" width="5" height="8"/><rect x="288" y="438" width="5" height="8"/>
+          <rect x="458" y="356" width="6" height="9"/><rect x="482" y="356" width="6" height="9"/>
+          <rect x="458" y="386" width="6" height="9"/><rect x="494" y="416" width="6" height="9"/>
+          <rect x="632" y="392" width="6" height="9"/><rect x="658" y="420" width="6" height="9"/>
+          <rect x="632" y="446" width="6" height="9"/><rect x="34" y="462" width="5" height="8"/>
+        </g>
+        <!-- Soft Distant Bokeh -->
+        <g opacity="0.22">
+          <circle cx="150" cy="690" r="14" fill="#ff6b35"/>
+          <circle cx="310" cy="715" r="10" fill="#f2d594"/>
+          <circle cx="520" cy="705" r="16" fill="#d93848"/>
+          <circle cx="670" cy="695" r="12" fill="#f2d594"/>
+        </g>
+        <!-- Dark Wet Asphalt Horizon -->
+        <rect x="0" y="760" width="800" height="240" fill="#07080d"/>
+        <line x1="0" y1="760" x2="800" y2="760" stroke="#d8b46c" stroke-opacity="0.24" stroke-width="1.5"/>
+      </svg>
+
+      <div class="bg-vignette"></div>
+      <canvas id="ambient-canvas"></canvas>
+
+      <!-- Main Slot Cabinet -->
+      <div class="cabinet">
+        <header class="hud">
+          <div class="hud-brand">
+            <div class="hud-title">DUSK SYNDICATE</div>
+            <div id="user-name" class="hud-sub">3 600 ЛИНИЙ • HIGH VOLATILITY</div>
+          </div>
+          <div class="bal-pill tabular">
+            <div>
+              <span class="bal-lbl">Баланс</span>
+              <span id="balance-val" class="bal-val">10 000</span>
+            </div>
+            <button id="btn-refill" class="btn-plus" title="Пополнить +10 000">+</button>
+          </div>
+          <div class="hud-tools">
+            <button id="btn-sound" class="t-btn active" title="Звук">🔊</button>
+            <button id="btn-info" class="t-btn">Инфо</button>
+          </div>
+        </header>
+
+        <div class="meta-row">
+          <div class="ways-badge">3 600 WAYS • RTP ~96.2%</div>
+          <div id="fs-pill" class="fs-pill tabular hidden">НОЧНОЙ РАУНД 0/0</div>
+          <div class="spd-pills">
+            <button class="spd-pill" data-spd="heavy">0.7×</button>
+            <button class="spd-pill active" data-spd="normal">1×</button>
+            <button class="spd-pill" data-spd="fast">1.6×</button>
+          </div>
+        </div>
+
+        <div id="mult-track" class="mult-track tabular"></div>
+
+        <!-- Architectural Metallic Cabinet (NO mechanical side lever) -->
+        <main id="vault-frame" class="vault-frame">
+          <div class="marquee"><b>DUSK SYNDICATE</b></div>
+          <div id="stage-inner" class="stage-inner" title="Нажмите для быстрой остановки">
+            <div id="reels-row" class="reels-row"></div>
+            <div id="pop-layer" class="pop-layer"></div>
+            <div id="event-ribbon" class="event-ribbon">УДАР СИНДИКАТА</div>
+          </div>
+        </main>
+
+        <div id="receipt" class="receipt tabular">
+          3 600 Ways • Виртуальная валюта • Высокая волатильность
+        </div>
+
+        <footer class="dock">
+          <div class="dock-col">
+            <div class="bet-box">
+              <button id="btn-bet-minus" class="bet-btn">−</button>
+              <div class="bet-lbl tabular">
+                <small>Ставка</small>
+                <span id="bet-val">100</span>
+              </div>
+              <button id="btn-bet-plus" class="bet-btn">+</button>
+            </div>
+            <button id="btn-ante" class="ante-btn">Ante +25%</button>
+          </div>
+
+          <button id="btn-spin" class="btn-spin">
+            <span id="spin-lbl">СПИН</span>
+            <small id="spin-sub" class="tabular">100</small>
+          </button>
+
+          <div class="dock-right">
+            <button id="btn-auto" class="chip-btn">Авто</button>
+            <button id="btn-hist" class="chip-btn">История</button>
+            <button id="btn-buy" class="chip-btn bonus">БОНУС 75×</button>
+          </div>
+        </footer>
+
+        <div class="demo-foot">Демо • Виртуальная валюта • 3-4-5-5-4-3</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="heat-vignette" class="heat-vignette"></div>
+  <canvas id="fire-canvas"></canvas>
+  <div id="toast" class="toast"></div>
+
+  <!-- INFO / PAYTABLE / HISTORY / SOUND & TEST MODAL -->
+  <div id="modal-info" class="modal-bg">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 class="modal-title">DUSK SYNDICATE • ИНФО</h2>
+        <button class="modal-x" data-close="modal-info">✕</button>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="t-pay">Выплаты</button>
+        <button class="tab-btn" data-tab="t-hist">История</button>
+        <button class="tab-btn" data-tab="t-demo">Звук и Демо</button>
+      </div>
+
+      <div id="t-pay">
+        <div class="test-box">
+          <div style="font-size:11.5px;font-weight:700;color:var(--ivory);">🔥 Тест огненного спина (без списания)</div>
+          <div class="test-modes">
+            <button class="tm-btn active" data-tm="hit">Поймать 3-й</button>
+            <button class="tm-btn" data-tm="random">Случайно</button>
+            <button class="tm-btn" data-tm="miss">Промах</button>
+          </div>
+          <button id="btn-test-fire" class="fire-btn">🔥 Тест огненного спина (R1 • R3 • R5)</button>
+        </div>
+
+        <div class="rule-box" style="border-color:var(--border-gold);background:rgba(216,180,108,0.08);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong style="color:var(--gold-hi);">📊 Проверка RTP (целевой ~96.2%)</strong>
+            <span id="rtp-sim-pct" class="tabular" style="font-size:10px;color:var(--muted);">Готов</span>
+          </div>
+          <div style="height:5px;border-radius:4px;background:rgba(255,255,255,0.08);overflow:hidden;margin-bottom:8px;">
+            <div id="rtp-sim-bar" style="width:0%;height:100%;background:linear-gradient(90deg,var(--gold),var(--crimson));transition:width 0.1s linear;"></div>
+          </div>
+          <button id="btn-sim-rtp" class="gold-btn" style="padding:8px;font-size:11px;">📊 Проверить RTP (5 000 спинов)</button>
+          <div id="rtp-sim-out" class="tabular" style="margin-top:8px;font-size:10px;line-height:1.45;color:var(--ivory);display:none;"></div>
+        </div>
+
+        <div class="rule-box">
+          <strong>3 600 Ways (3-4-5-5-4-3) • Калибровка RTP ~96.2%:</strong> Выигрыши слева направо с 1-го барабана. Каскады удваивают множитель до <strong>×1024</strong>. Золотые рамки на 3-м и 4-м барабанах (28% база / 38% FS) при выигрыше переворачиваются в <strong>WILD</strong>. 3+ SCATTER дают <strong>10+ FS «Ночной Раунд»</strong> со стартом <strong>×8</strong>. Покупка бонуса: <strong>75×</strong>, кап выигрыша 5 000×.
+        </div>
+
+        <div id="paytable-list"></div>
+      </div>
+
+      <div id="t-hist" class="hidden">
+        <div class="stat-grid tabular">
+          <div class="stat-card"><small>Спинов</small><b id="st-spins">0</b></div>
+          <div class="stat-card"><small>Hit Rate</small><b id="st-hit">0%</b></div>
+          <div class="stat-card"><small>Поставлено</small><b id="st-wag">0</b></div>
+          <div class="stat-card"><small>Выиграно</small><b id="st-won">0</b></div>
+          <div class="stat-card"><small>Факт. RTP</small><b id="st-rtp">—</b></div>
+          <div class="stat-card"><small>Макс. выигрыш</small><b id="st-max">0</b></div>
+        </div>
+        <div id="hist-list"></div>
+      </div>
+
+      <div id="t-demo" class="hidden">
+        <div class="rule-box">
+          <strong>TactileVelvetAudio (сбалансированный звук):</strong>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:7px;">
+            <input id="vol-slider" type="range" min="0" max="100" value="80" style="flex:1;accent-color:var(--gold);"/>
+            <span id="vol-lbl" class="tabular" style="min-width:34px;text-align:right;font-weight:700;color:var(--gold-hi);">80%</span>
+          </div>
+          <button id="btn-sound-test" class="sec-btn">🔊 Тест звука</button>
+        </div>
+
+        <button id="btn-plus-10k" class="gold-btn">+10 000 виртуальных монет</button>
+        <button id="btn-reset-stats" class="sec-btn">Сбросить статистику и баланс (10 000)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTO-SPIN MODAL -->
+  <div id="modal-auto" class="modal-bg">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 class="modal-title">АВТО-СПИНЫ</h2>
+        <button class="modal-x" data-close="modal-auto">✕</button>
+      </div>
+      <div class="auto-grid">
+        <button class="auto-opt" data-auto="10">10</button>
+        <button class="auto-opt" data-auto="25">25</button>
+        <button class="auto-opt" data-auto="50">50</button>
+        <button class="auto-opt" data-auto="9999">∞</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8-SECTOR BONUS WHEEL: "КОЛЕСО СИНДИКАТА" -->
+  <div id="modal-wheel" class="modal-bg">
+    <div class="modal" style="text-align:center;">
+      <h2 class="modal-title" style="margin-bottom:4px;">КОЛЕСО СИНДИКАТА</h2>
+      <div style="font-size:11px;color:var(--muted);">Множители 5×–50×, Ночной Раунд или Wild Boost</div>
+      <div class="wheel-wrap">
+        <svg class="wheel-ptr" viewBox="0 0 32 34">
+          <polygon points="16,32 4,4 28,4" fill="#f2d594" stroke="#090a0f" stroke-width="2.5"/>
+        </svg>
+        <svg id="wheel-svg" class="wheel-svg" viewBox="0 0 240 240"></svg>
+      </div>
+      <button id="btn-wheel-spin" class="gold-btn">КРУТИТЬ КОЛЕСО</button>
+    </div>
+  </div>
+
+  <!-- 3×3 OBSIDIAN VAULT PICK: "СЕЙФ НОЧИ" -->
+  <div id="modal-safe" class="modal-bg">
+    <div class="modal" style="text-align:center;">
+      <h2 class="modal-title" style="margin-bottom:4px;">СЕЙФ НОЧИ</h2>
+      <div style="font-size:11px;color:var(--muted);">Соберите 3 одинаковых тира: MINI 5× · MINOR 8× · MAJOR 15× · GRAND 40×</div>
+      <div id="safe-grid" class="safe-grid"></div>
+      <div id="safe-total" class="tabular" style="font-size:15px;font-weight:800;color:var(--gold-hi);margin-bottom:10px;">Открывайте ячейки...</div>
+      <button id="btn-safe-done" class="gold-btn hidden">ЗАБРАТЬ ПРИЗ</button>
+    </div>
+  </div>
+
+  <!-- BANNER MODAL -->
+  <div id="modal-banner" class="modal-bg">
+    <div class="modal" style="text-align:center;">
+      <div id="bn-title" class="modal-title" style="font-size:17px;margin-bottom:6px;">НОЧНОЙ РАУНД</div>
+      <div id="bn-big" class="tabular" style="font-size:36px;font-weight:800;color:var(--gold-hi);margin-bottom:6px;">10 FS</div>
+      <div id="bn-desc" style="font-size:11.5px;color:var(--muted);margin-bottom:14px;">Стартовый множитель ×8!</div>
+      <button id="btn-bn-ok" class="gold-btn">НАЧАТЬ</button>
+    </div>
+  </div>
+
+  <!-- BIG/MEGA/EPIC WIN CELEBRATION -->
+  <div id="celebration" class="celebration">
+    <div id="cel-tier" class="cel-tier">BIG WIN</div>
+    <div id="cel-amt" class="cel-amt tabular">0</div>
+    <div class="cel-sub">Нажмите, чтобы продолжить</div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. TELEGRAM WEBAPP SDK SAFE INTEGRATION
+       ========================================================================= */
+    const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+    function initTelegram() {
+      try {
+        if (tg) {
+          tg.ready?.(); tg.expand?.();
+          tg.setHeaderColor?.('#090a0f');
+          tg.setBackgroundColor?.('#090a0f');
+        }
+      } catch (_) {}
+      const fn = tg?.initDataUnsafe?.user?.first_name;
+      if (fn) document.getElementById('user-name').textContent = `${fn} • 3 600 ЛИНИЙ`;
+    }
+    const hImpact = (s = 'light') => { try { tg?.HapticFeedback?.impactOccurred?.(s); } catch (_) {} };
+    const hNotify = (t = 'success') => { try { tg?.HapticFeedback?.notificationOccurred?.(t); } catch (_) {} };
+
+    /* =========================================================================
+       2. CONSTANTS, PAYTABLE & REAL-SLOT HIGH-VOLATILITY WEIGHTS
+       ========================================================================= */
+    const ROW_COUNTS = [3, 4, 5, 5, 4, 3];
+    const MULT_STEPS = [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024];
+    const BETS = [10, 20, 50, 100, 200, 500, 1000];
+    const REGULAR = ['J', 'Q', 'K', 'A', 'bus', 'drink', 'paper', 'char5', 'char4', 'char3', 'char2', 'char1'];
+
+    const SYM_NAMES = {
+      J: 'J', Q: 'Q', K: 'K', A: 'A',
+      bus: 'Знак остановки', drink: 'Коктейль', paper: 'Газета «Веришь ли ты?»',
+      char5: 'Гений (V)', char4: 'Боец (IV)', char3: 'Стратег (III)', char2: 'Звезда (II)', char1: 'Лидер (I)',
+      wild: 'WILD', scatter: 'SCATTER'
+    };
+
+    // Calibrated 95–97% RTP reel weights (~96.2% Total RTP, ~30–33% base hit rate)
+    // R1 & R6 sum = 100.0; R2–R5 sum = 102.0 (includes wild: 2.0)
+    const BASE_WTS = [
+      ['char1', 5.0], ['char2', 5.5], ['char3', 6.5], ['char4', 7.0], ['char5', 7.5],
+      ['bus', 8.0], ['paper', 8.5], ['drink', 9.0],
+      ['A', 10.5], ['K', 10.5], ['Q', 11.0], ['J', 11.0]
+    ];
+    const MID_WTS = [...BASE_WTS, ['wild', 2.0]];
+    const REEL_WEIGHTS = [BASE_WTS, MID_WTS, MID_WTS, MID_WTS, MID_WTS, BASE_WTS];
+    const REEL_WT_SUMS = REEL_WEIGHTS.map(w => w.reduce((a, x) => a + x[1], 0));
+
+    const PAYTABLE = {
+      char1: [0.78, 1.55, 2.60, 4.50],
+      char2: [0.60, 1.20, 2.00, 3.40],
+      char3: [0.50, 1.00, 1.65, 2.80],
+      char4: [0.42, 0.84, 1.40, 2.35],
+      char5: [0.35, 0.70, 1.15, 1.95],
+      bus:   [0.27, 0.54, 0.90, 1.50],
+      paper: [0.22, 0.44, 0.74, 1.22],
+      drink: [0.17, 0.34, 0.58, 0.96],
+      A:     [0.12, 0.24, 0.42, 0.72],
+      K:     [0.10, 0.20, 0.35, 0.60],
+      Q:     [0.08, 0.16, 0.28, 0.48],
+      J:     [0.07, 0.14, 0.24, 0.40]
+    };
+
+    /* =========================================================================
+       3. ALL 14 DARK-SEINEN INLINE SVG SYMBOLS (viewBox="0 0 140 175", CACHED DATA URIs)
+       ========================================================================= */
+    const symUriCache = new Map();
+
+    function buildSymbolSVG(id) {
+      // char1: «Лидер» — crimson-gold rim, buzz-cut, beige ribbed polo, newspaper «ВЕРИШЬ ЛИ ТЫ?», twilight & bus-stop silhouette
+      if (id === 'char1') {
+        return `<svg xmlns="http://www.w3.org/2000/svg" width="280" height="350" viewBox="0 0 140 175">
+          <defs>
+            <linearGradient id="c1b" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#192338"/><stop offset="56%" stop-color="#4e3540"/><stop offset="100%" stop-color="#a35a44"/></linearGradient>
+            <linearGradient id="c1r" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f2d594"/><stop offset="55%" stop-color="#d93848"/><stop offset="100%" stop-color="#8c2330"/></linearGradient>
+            <linearGradient id="c1p" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e7d7be"/><stop offset="100%" stop-color="#b59d7c"/></linearGradient>
+          </defs>
+          <rect x="4" y="4" width="132" height="167" rx="10" fill="url(#c1b)" stroke="url(#c1r)" stroke-width="3"/>
+          <!-- Bus-stop sign silhouette upper left -->
+          <rect x="12" y="15" width="24" height="32" rx="3" fill="#1e4d8c" stroke="#0c0e15" stroke-width="1.6" opacity="0.9"/>
+          <rect x="16" y="21" width="16" height="13" rx="2" fill="#dce8f8" opacity="0.9"/>
+          <rect x="22" y="47" width="3" height="62" fill="#151c29" opacity="0.72"/>
+          <!-- Shoulders & beige ribbed knit polo -->
+          <path d="M18,171 L25,118 Q40,106 56,104 L84,104 Q100,106 115,118 L122,171 Z" fill="url(#c1p)" stroke="#0e1017" stroke-width="2.4"/>
+          <g stroke="#8e7659" stroke-width="1.1" opacity="0.55">
+            <line x1="38" y1="110" x2="36" y2="170"/><line x1="50" y1="106" x2="49" y2="170"/>
+            <line x1="64" y1="106" x2="64" y2="170"/><line x1="78" y1="106" x2="79" y2="170"/>
+            <line x1="92" y1="107" x2="94" y2="170"/><line x1="104" y1="112" x2="107" y2="170"/>
+          </g>
+          <path d="M54,102 L65,116 L70,109 L75,116 L86,102 L79,96 L61,96 Z" fill="#f0e5d0" stroke="#0e1017" stroke-width="2"/>
+          <!-- Neck & Head -->
+          <rect x="61" y="81" width="18" height="20" rx="4" fill="#d9a482" stroke="#0e1017" stroke-width="2"/>
+          <path d="M61,85 Q70,94 79,85 L79,90 Q70,99 61,90 Z" fill="#9e6748" opacity="0.6"/>
+          <path d="M49,54 C49,31 91,31 91,54 C91,74 82,86 70,86 C58,86 49,74 49,54 Z" fill="#e6b694" stroke="#0e1017" stroke-width="2.4"/>
+          <!-- Buzzcut -->
+          <path d="M49,51 C48,30 60,25 70,25 C80,25 92,30 91,51 C88,41 81,37 70,37 C59,37 52,41 49,51 Z" fill="#36251d" stroke="#0e1017" stroke-width="1.8"/>
+          <!-- Cool confident downward gaze -->
+          <path d="M55,51 L65,50 M75,50 L85,51" stroke="#18110e" stroke-width="2.8" stroke-linecap="round"/>
+          <ellipse cx="60" cy="57" rx="3.4" ry="2.1" fill="#161210"/><ellipse cx="80" cy="57" rx="3.4" ry="2.1" fill="#161210"/>
+          <circle cx="59" cy="56.5" r="0.9" fill="#fff"/><circle cx="79" cy="56.5" r="0.9" fill="#fff"/>
+          <path d="M68,65 L70,67 L72,65" fill="none" stroke="#966146" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M64,74 Q70,72.5 76,74" fill="none" stroke="#754332" stroke-width="2" stroke-linecap="round"/>
+          <!-- Folded Newspaper & pointing hand -->
+          <rect x="39" y="126" width="66" height="28" rx="2.5" fill="#e8e2d5" stroke="#0e1017" stroke-width="2.2"/>
+          <rect x="43" y="133" width="58" height="12" fill="#172336"/>
+          <text x="72" y="141.5" text-anchor="middle" font-family="Arial,sans-serif" font-size="7.4" font-weight="900" fill="#f2d594">ВЕРИШЬ ЛИ ТЫ?</text>
+          <path d="M25,118 L39,126 L36,132 L23,125 Z" fill="#e6b694" stroke="#0e1017" stroke-width="1.8"/>
+          <!-- Metallic Rank Pip -->
+          <rect x="108" y="12" width="20" height="16" rx="4" fill="#0d1018" stroke="#f2d594" stroke-width="1.4"/>
+          <text x="118" y="23.5" text-anchor="middle" font-family="Georgia,serif" font-size="10" font-weight="800" fill="#f2d594">I</text>
+        </svg>`;
+      }
+
+      // char2: «Звезда» — rose-silver rim, chestnut hair & bangs, freckles, thin silver oval glasses, zebra cardigan, dark stars
+      if (id === 'char2') {
+        return `<svg xmlns="http://www.w3.org/2000/svg" width="280" height="350" viewBox="0 0 140 175">
+          <defs>
+            <linearGradient id="c2b" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#181522"/><stop offset="100%" stop-color="#36283d"/></linearGradient>
+            <linearGradient id="c2r" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f2d6e0"/><stop offset="55%" stop-color="#c97a96"/><stop offset="100%" stop-color="#7c879e"/></linearGradient>
+          </defs>
+          <rect x="4" y="4" width="132" height="167" rx="10" fill="url(#c2b)" stroke="url(#c2r)" stroke-width="3"/>
+          <!-- Dark metallic star silhouettes -->
+          <polygon points="108,20 111,28 120,28 113,33 115,41 108,36 101,41 103,33 96,28 105,28" fill="#0d1018" stroke="#d8c8d4" stroke-width="1.1"/>
+          <polygon points="24,26 26,32 33,32 27,36 29,42 24,38 19,42 21,36 15,32 22,32" fill="#0d1018" stroke="#d8c8d4" stroke-width="1"/>
+          <!-- Chestnut hair back -->
+          <path d="M27,72 C25,25 115,25 113,72 L120,170 L20,170 Z" fill="#4e2e1e" stroke="#0e1017" stroke-width="2.4"/>
+          <!-- Zebra-striped cardigan -->
+          <path d="M22,171 L32,126 Q51,116 70,118 Q89,116 108,126 L118,171 Z" fill="#eeece6" stroke="#0e1017" stroke-width="2.4"/>
+          <path d="M30,138 Q46,130 60,140 M80,136 Q96,128 111,140 M25,156 Q44,148 63,158 M77,154 Q98,146 115,158" fill="none" stroke="#14161f" stroke-width="6" stroke-linecap="round"/>
+          <!-- Neck & Face -->
+          <path d="M61,106 L79,106 L77,122 L63,122 Z" fill="#e8b89b"/>
+          <path d="M44,63 C44,39 96,39 96,63 C96,89 84,107 70,107 C56,107 44,89 44,63 Z" fill="#f0c3a8" stroke="#0e1017" stroke-width="2.2"/>
+          <!-- Textured bangs -->
+          <path d="M42,60 C44,32 96,32 98,60 L91,51 L84,62 L75,50 L68,63 L59,51 L50,62 Z" fill="#5e3824" stroke="#0e1017" stroke-width="2"/>
+          <!-- Eyes & sleek thin silver oval glasses with hinge glints -->
+          <ellipse cx="57" cy="72" rx="5.2" ry="3.7" fill="#fff" stroke="#0e1017" stroke-width="1.4"/>
+          <circle cx="57.5" cy="72" r="2.5" fill="#475f75"/><circle cx="57" cy="71.3" r="0.9" fill="#fff"/>
+          <ellipse cx="83" cy="72" rx="5.2" ry="3.7" fill="#fff" stroke="#0e1017" stroke-width="1.4"/>
+          <circle cx="82.5" cy="72" r="2.5" fill="#475f75"/><circle cx="82" cy="71.3" r="0.9" fill="#fff"/>
+          <ellipse cx="57" cy="74" rx="13" ry="8.5" fill="rgba(225,240,255,0.1)" stroke="#d8dfe8" stroke-width="1.8"/>
+          <ellipse cx="83" cy="74" rx="13" ry="8.5" fill="rgba(225,240,255,0.1)" stroke="#d8dfe8" stroke-width="1.8"/>
+          <line x1="70" y1="74" x2="70" y2="74" stroke="#d8dfe8" stroke-width="2"/>
+          <circle cx="44" cy="72" r="1.8" fill="#fff"/><circle cx="96" cy="72" r="1.8" fill="#fff"/>
+          <!-- Delicate freckles & warm smile -->
+          <g fill="#b5765c" opacity="0.65"><circle cx="53" cy="82" r="0.9"/><circle cx="58" cy="83" r="0.9"/><circle cx="82" cy="83" r="0.9"/><circle cx="87" cy="82" r="0.9"/></g>
+          <path d="M63,92 Q70,97 77,92" fill="none" stroke="#a65249" stroke-width="2.1" stroke-linecap="round"/>
+          <!-- Rank Pip -->
+          <rect x="108" y="12" width="20" height="16" rx="4" fill="#0d1018" stroke="#e8c8d8" stroke-width="1.4"/>
+          <text x="118" y="23.5" text-anchor="middle" font-family="Georgia,serif" font-size="10" font-weight="800" fill="#e8c8d8">II</text>
+        </svg>`;
+      }
+
+      // char3: «Стратег» — warm-amber rim, wavy messy brown hair, thin dark rectangular glasses, black zip jacket w/ white piping, lounge
+      if (id === 'char3') {
+        return `<svg xmlns="http://www.w3.org/2000/svg" width="280" height="350" viewBox="0 0 140 175">
+          <defs>
+            <linearGradient id="c3b" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1d1410"/><stop offset="100%" stop-color="#3c2316"/></linearGradient>
+            <linearGradient id="c3r" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f2d594"/><stop offset="100%" stop-color="#b86b24"/></linearGradient>
+          </defs>
+          <rect x="4" y="4" width="132" height="167" rx="10" fill="url(#c3b)" stroke="url(#c3r)" stroke-width="3"/>
+          <circle cx="28" cy="34" r="12" fill="#f2d594" opacity="0.16"/><circle cx="110" cy="46" r="16" fill="#d8b46c" opacity="0.14"/>
+          <!-- Black zip track jacket with crisp white piping -->
+          <path d="M14,171 L26,118 Q47,108 70,108 Q93,108 114,118 L126,171 Z" fill="#171a22" stroke="#090a0f" stroke-width="2.6"/>
+          <path d="M26,120 L40,170 M114,120 L100,170" stroke="#e8ecf2" stroke-width="2.4" stroke-linecap="round"/>
+          <line x1="70" y1="112" x2="70" y2="171" stroke="#6c7587" stroke-width="2"/>
+          <!-- Neck & Head -->
+          <rect x="60" y="90" width="20" height="20" fill="#dfb090"/>
+          <path d="M47,60 C47,37 93,37 93,60 C93,84 82,98 70,98 C58,98 47,84 47,60 Z" fill="#ebc0a0" stroke="#0e1017" stroke-width="2.3"/>
+          <!-- Wavy messy brown hair -->
+          <path d="M41,60 C37,39 49,25 70,25 C91,25 103,39 98,60 C95,48 86,44 79,48 C72,41 63,43 56,50 C49,46 44,51 41,60 Z" fill="#473022" stroke="#0e1017" stroke-width="2"/>
+          <!-- Thin dark rectangular glasses -->
+          <rect x="50" y="59" width="18" height="11" rx="2" fill="rgba(255,255,255,0.08)" stroke="#1b1e26" stroke-width="2"/>
+          <rect x="72" y="59" width="18" height="11" rx="2" fill="rgba(255,255,255,0.08)" stroke="#1b1e26" stroke-width="2"/>
+          <line x1="68" y1="64" x2="72" y2="64" stroke="#1b1e26" stroke-width="2"/>
+          <circle cx="57" cy="64.5" r="2.4" fill="#231914"/><circle cx="79" cy="64.5" r="2.4" fill="#231914"/>
+          <path d="M63,82 Q70,84.5 77,82" fill="none" stroke="#8a5442" stroke-width="2" stroke-linecap="round"/>
+          <!-- Rank Pip -->
+          <rect x="106" y="12" width="22" height="16" rx="4" fill="#0d1018" stroke="#f2d594" stroke-width="1.4"/>
+          <text x="117" y="23.5" text-anchor="middle" font-family="Georgia,serif" font-size="9.5" font-weight="800" fill="#f2d594">III</text>
+        </svg>`;
+      }
+
+      // char4: «Боец» — burnt-orange/crimson rim, short dark choppy bangs, furrowed brows, crossed arms, navy-white striped jacket, fiery aura
+      if (id === 'char4') {
+        return `<svg xmlns="http://www.w3.org/2000/svg" width="280" height="350" viewBox="0 0 140 175">
+          <defs>
+            <linearGradient id="c4b" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#121e38"/><stop offset="52%" stop-color="#221420"/><stop offset="100%" stop-color="#7a2a18"/></linearGradient>
+            <linearGradient id="c4r" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff8c42"/><stop offset="100%" stop-color="#d93848"/></linearGradient>
+          </defs>
+          <rect x="4" y="4" width="132" height="167" rx="10" fill="url(#c4b)" stroke="url(#c4r)" stroke-width="3"/>
+          <!-- Dramatic fiery-amber aura -->
+          <ellipse cx="70" cy="84" rx="52" ry="62" fill="#ff6b35" opacity="0.16"/>
+          <!-- Navy & white retro striped zip jacket + crossed arms -->
+          <path d="M14,171 L26,114 Q47,104 70,104 Q93,104 114,114 L126,171 Z" fill="#182238" stroke="#090a0f" stroke-width="2.6"/>
+          <path d="M30,114 L70,132 L110,114 L115,137 L70,146 L25,137 Z" fill="#e8ecf4" stroke="#090a0f" stroke-width="2"/>
+          <path d="M22,148 L118,148" stroke="#e8ecf4" stroke-width="4.5"/>
+          <!-- Neck & Head -->
+          <rect x="60" y="86" width="20" height="20" fill="#d49e7b"/>
+          <path d="M47,58 C47,35 93,35 93,58 C93,82 82,95 70,95 C58,95 47,82 47,58 Z" fill="#e0ab88" stroke="#0e1017" stroke-width="2.3"/>
+          <!-- Choppy dark bangs -->
+          <path d="M46,54 C46,29 94,29 94,54 L88,46 L82,54 L76,45 L70,54 L63,45 L56,54 L50,46 Z" fill="#261a15" stroke="#0e1017" stroke-width="2"/>
+          <!-- Furrowed brows -->
+          <path d="M53,57 L65,61 M87,57 L75,61" stroke="#16100d" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="60" cy="64" r="2.5" fill="#16100d"/><circle cx="80" cy="64" r="2.5" fill="#16100d"/>
+          <path d="M63,81 Q70,78.5 77,81" fill="none" stroke="#784232" stroke-width="2.2" stroke-linecap="round"/>
+          <!-- Rank Pip -->
+          <rect x="106" y="12" width="22" height="16" rx="4" fill="#0d1018" stroke="#ff8c42" stroke-width="1.4"/>
+          <text x="117" y="23.5" text-anchor="middle" font-family="Georgia,serif" font-size="9.5" font-weight="800" fill="#ff8c42">IV</text>
+        </svg>`;
+      }
+
+      // char5: «Гений» — cool-cyan/gold rim, tousled dark brown hair, rimless gold-bridge glasses, teal-blue eyes, white coat over black tee
+      if (id === 'char5') {
+        return `<svg xmlns="http://www.w3.org/2000/svg" width="280" height="350" viewBox="0 0 140 175">
+          <defs>
+            <linearGradient id="c5b" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#16263b"/><stop offset="100%" stop-color="#0d1320"/></linearGradient>
+            <linearGradient id="c5r" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7cd4e8"/><stop offset="100%" stop-color="#d8b46c"/></linearGradient>
+          </defs>
+          <rect x="4" y="4" width="132" height="167" rx="10" fill="url(#c5b)" stroke="url(#c5r)" stroke-width="3"/>
+          <rect x="38" y="12" width="64" height="13" rx="4" fill="#8cc8ff" opacity="0.22"/>
+          <!-- White open-collar coat over black tee -->
+          <path d="M14,171 L26,118 L56,108 L84,108 L114,118 L126,171 Z" fill="#eef2f7" stroke="#0e1017" stroke-width="2.4"/>
+          <path d="M52,108 L70,171 L88,108 Z" fill="#151822"/>
+          <!-- Neck & Head -->
+          <rect x="60" y="88" width="20" height="22" fill="#deb090"/>
+          <path d="M47,60 C47,37 93,37 93,60 C93,84 82,98 70,98 C58,98 47,84 47,60 Z" fill="#ecc0a2" stroke="#0e1017" stroke-width="2.3"/>
+          <!-- Tousled short dark brown hair -->
+          <path d="M44,56 C43,30 60,24 72,25 C86,26 97,35 95,56 L89,46 L81,51 L73,42 L64,51 L55,44 Z" fill="#322219" stroke="#0e1017" stroke-width="2"/>
+          <!-- Bright teal-blue eyes & rimless gold-bridge glasses -->
+          <ellipse cx="58" cy="65" rx="4.6" ry="3.2" fill="#fff"/><circle cx="58" cy="65" r="2.3" fill="#2c8794"/>
+          <ellipse cx="82" cy="65" rx="4.6" ry="3.2" fill="#fff"/><circle cx="82" cy="65" r="2.3" fill="#2c8794"/>
+          <rect x="49" y="58" width="18" height="12.5" rx="3" fill="rgba(210,235,255,0.1)" stroke="#d8b46c" stroke-width="1.4"/>
+          <rect x="73" y="58" width="18" height="12.5" rx="3" fill="rgba(210,235,255,0.1)" stroke="#d8b46c" stroke-width="1.4"/>
+          <line x1="67" y1="63" x2="73" y2="63" stroke="#f2d594" stroke-width="2.4"/>
+          <path d="M62,84 Q70,88 78,83" fill="none" stroke="#8a4c3e" stroke-width="2.1" stroke-linecap="round"/>
+          <!-- Rank Pip -->
+          <rect x="108" y="12" width="20" height="16" rx="4" fill="#0d1018" stroke="#7cd4e8" stroke-width="1.4"/>
+          <text x="118" y="23.5" text-anchor="middle" font-family="Georgia,serif" font-size="10" font-weight="800" fill="#7cd4e8">V</text>
+        </svg>`;
+      }
+
+      // Mid 1: paper — Folded noir newspaper «ВЕРИШЬ ЛИ ТЫ?» with crimson stamp
+      if (id === 'paper') {
+        return `<svg xmlns="http://www.w3.org/2000/svg" width="280" height="350" viewBox="0 0 140 175">
+          <g transform="rotate(-6 70 88)">
+            <rect x="14" y="32" width="112" height="110" rx="7" fill="#e8e2d5" stroke="#090a0f" stroke-width="4"/>
+            <rect x="21" y="42" width="98" height="23" fill="#12151f"/>
+            <text x="70" y="57.5" text-anchor="middle" font-family="Georgia,serif" font-size="11" font-weight="900" fill="#f2d594">ВЕРИШЬ ЛИ ТЫ?</text>
+            <rect x="21" y="73" width="44" height="54" fill="#23293a"/>
+            <line x1="74" y1="79" x2="114" y2="79" stroke="#181c26" stroke-width="4"/>
+            <line x1="74" y1="92" x2="114" y2="92" stroke="#181c26" stroke-width="4"/>
+            <line x1="74" y1="105" x2="107" y2="105" stroke="#181c26" stroke-width="4"/>
+            <circle cx="102" cy="123" r="13" fill="#d93848" stroke="#f2d594" stroke-width="2.2"/>
+          </g>
+        </svg>`;
+      }
+
+      // Mid 2: drink — Cut-crystal amber whiskey/tea glass on dark coaster
+      if (id === 'drink') {
+        return `<svg xmlns="http://www.w3.org/2000/svg" width="280" height="350" viewBox="0 0 140 175">
+          <defs><linearGradient id="amb" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f2d594"/><stop offset="50%" stop-color="#c46d1e"/><stop offset="100%" stop-color="#5a2208"/></linearGradient></defs>
+          <ellipse cx="70" cy="152" rx="44" ry="8" fill="#181d2b" stroke="#d8b46c" stroke-width="1.5"/>
+          <path d="M28,36 L112,36 L102,148 L38,148 Z" fill="rgba(220,235,255,0.12)" stroke="#d8b46c" stroke-width="3.2"/>
+          <path d="M35,72 L105,72 L98,141 L42,141 Z" fill="url(#amb)"/>
+          <rect x="46" y="79" width="21" height="21" rx="3" fill="rgba(255,248,225,0.46)" stroke="#fff" stroke-width="1.3" transform="rotate(-10 56 89)"/>
+          <rect x="72" y="88" width="20" height="20" rx="3" fill="rgba(255,248,225,0.4)" stroke="#fff" stroke-width="1.3" transform="rotate(14 82 98)"/>
+          <line x1="40" y1="48" x2="45" y2="134" stroke="#fff" stroke-width="2.8" opacity="0.34"/>
+        </svg>`;
+      }
+
+      // Mid 3: bus — Sleek twilight blue-and-chrome transit sign emblem
+      if (id === 'bus') {
+        return `<svg xmlns="http://www.w3.org/2000/svg" width="280" height="350" viewBox="0 0 140 175">
+          <rect x="64" y="112" width="12" height="56" fill="#3a4559" stroke="#090a0f" stroke-width="2.6"/>
+          <rect x="21" y="18" width="98" height="100" rx="11" fill="#173e75" stroke="#8cbcff" stroke-width="3.2"/>
+          <rect x="29" y="26" width="82" height="84" rx="7" fill="none" stroke="#dbeafe" stroke-width="2.2" opacity="0.8"/>
+          <rect x="42" y="44" width="56" height="42" rx="6" fill="#eaf2ff"/>
+          <rect x="49" y="51" width="42" height="16" rx="2.5" fill="#173e75"/>
+          <circle cx="54" cy="77" r="4" fill="#173e75"/><circle cx="86" cy="77" r="4" fill="#173e75"/>
+        </svg>`;
+      }
+
+      // Low Royals: A (crimson-gold), K (sapphire-silver), Q (emerald-gold), J (violet-bronze)
+      if (['A', 'K', 'Q', 'J'].includes(id)) {
+        const pal = {
+          A: { rim: '#d93848', hi: '#f2d594', bg: '#160d12' },
+          K: { rim: '#4f86f7', hi: '#dce8ff', bg: '#0d1322' },
+          Q: { rim: '#2ec486', hi: '#f2d594', bg: '#0c1a16' },
+          J: { rim: '#9b6dff', hi: '#e2b88a', bg: '#151024' }
+        }[id];
+        return `<svg xmlns="http://www.w3.org/2000/svg" width="280" height="350" viewBox="0 0 140 175">
+          <polygon points="70,12 128,44 128,131 70,163 12,131 12,44" fill="${pal.bg}" stroke="${pal.rim}" stroke-width="3.2"/>
+          <polygon points="70,22 118,49 118,126 70,153 22,126 22,49" fill="none" stroke="${pal.hi}" stroke-width="1.2" opacity="0.48"/>
+          <text x="70" y="114" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="76" font-weight="800" fill="${pal.hi}" stroke="#090a0f" stroke-width="2.2">${id}</text>
+        </svg>`;
+      }
+
+      // Special 1: wild — Ornate obsidian-and-gold embossed crest
+      if (id === 'wild') {
+        return `<svg xmlns="http://www.w3.org/2000/svg" width="280" height="350" viewBox="0 0 140 175">
+          <defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff5d6"/><stop offset="50%" stop-color="#d8b46c"/><stop offset="100%" stop-color="#8b6518"/></linearGradient></defs>
+          <polygon points="70,10 128,50 128,125 70,165 12,125 12,50" fill="#10131e" stroke="url(#wg)" stroke-width="4.8"/>
+          <polygon points="70,26 112,56 112,119 70,149 28,119 28,56" fill="none" stroke="#f2d594" stroke-width="1.6" opacity="0.55"/>
+          <rect x="14" y="66" width="112" height="43" rx="6" fill="url(#wg)" stroke="#090a0f" stroke-width="2.6"/>
+          <text x="70" y="96.5" text-anchor="middle" font-family="system-ui,Arial,sans-serif" font-size="29" font-weight="900" letter-spacing="2.2" fill="#090a0f">WILD</text>
+        </svg>`;
+      }
+
+      // Special 2: scatter — Faceted dark metallic 5-point Black Star with glowing crimson-amber core
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="280" height="350" viewBox="0 0 140 175">
+        <defs><radialGradient id="scfg" cx="50%" cy="46%" r="52%"><stop offset="0%" stop-color="#f2d594" stop-opacity="0.92"/><stop offset="52%" stop-color="#d93848" stop-opacity="0.74"/><stop offset="100%" stop-color="#090a0f" stop-opacity="0"/></radialGradient></defs>
+        <rect x="9" y="14" width="122" height="147" rx="14" fill="#0d0f17" stroke="#d8b46c" stroke-width="3.2"/>
+        <circle cx="70" cy="76" r="54" fill="url(#scfg)"/>
+        <polygon points="70,20 84,58 124,60 92,85 103,124 70,101 37,124 48,85 16,60 56,58" fill="#090a0f" stroke="#f2d594" stroke-width="3.8" stroke-linejoin="round"/>
+        <rect x="16" y="119" width="108" height="30" rx="5" fill="#141824" stroke="#f2d594" stroke-width="2"/>
+        <text x="70" y="139" text-anchor="middle" font-family="system-ui,Arial,sans-serif" font-size="16" font-weight="800" letter-spacing="1.8" fill="#f2d594">SCATTER</text>
+      </svg>`;
+    }
+
+    function getSymSrc(id) {
+      if (!symUriCache.has(id)) {
+        symUriCache.set(id, 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(buildSymbolSVG(id)));
+      }
+      return symUriCache.get(id);
+    }
+
+    /* =========================================================================
+       4. TACTILE VELVET AUDIO ENGINE (TactileVelvetAudio)
+          - Warm LPF shelf @ 5800 Hz, gentle warm presence @ 1400 Hz, soft compressor
+          - NO harsh clipping or distortion
+       ========================================================================= */
+    class TactileVelvetAudio {
+      constructor() {
+        this.ctx = null; this.inBus = null; this.master = null; this.noiseBuf = null;
+        this.enabled = true; this.volume = 0.80;
+        this.tickTimer = null; this.fire = null;
+      }
+
+      unlock() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          this.ctx = new AC();
+          this.inBus = this.ctx.createGain();
+          this.inBus.gain.value = 1.0;
+
+          const lpf = this.ctx.createBiquadFilter();
+          lpf.type = 'lowpass'; lpf.frequency.value = 5800;
+
+          const pres = this.ctx.createBiquadFilter();
+          pres.type = 'peaking'; pres.frequency.value = 1400; pres.Q.value = 0.9; pres.gain.value = 1.6;
+
+          const comp = this.ctx.createDynamicsCompressor();
+          comp.threshold.value = -16; comp.ratio.value = 3.5; comp.attack.value = 0.005; comp.release.value = 0.14;
+
+          this.master = this.ctx.createGain();
+          this.master.gain.value = this.enabled ? this.volume : 0;
+
+          this.inBus.connect(lpf);
+          lpf.connect(pres);
+          pres.connect(comp);
+          comp.connect(this.master);
+          this.master.connect(this.ctx.destination);
+
+          const sr = this.ctx.sampleRate;
+          this.noiseBuf = this.ctx.createBuffer(1, sr * 2, sr);
+          const d = this.noiseBuf.getChannelData(0);
+          for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        }
+        if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        try {
+          const b = this.ctx.createBuffer(1, 1, 22050);
+          const s = this.ctx.createBufferSource();
+          s.buffer = b; s.connect(this.ctx.destination); s.start(0);
+        } catch (_) {}
+      }
+
+      setVolume(v) { this.volume = Math.max(0, Math.min(1, v)); if (this.master) this.master.gain.value = this.enabled ? this.volume : 0; }
+      setEnabled(on) { this.enabled = on; if (this.master) this.master.gain.value = this.enabled ? this.volume : 0; }
+
+      tone(freq, dur, type = 'triangle', vol = 0.17, delay = 0, freqEnd = null) {
+        if (!this.enabled || !this.ctx || !this.inBus) return;
+        const t = this.ctx.currentTime + delay;
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = type; o.frequency.setValueAtTime(freq, t);
+        if (freqEnd !== null) o.frequency.exponentialRampToValueAtTime(Math.max(24, freqEnd), t + dur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g).connect(this.inBus);
+        o.start(t); o.stop(t + dur + 0.02);
+      }
+
+      noise(freq = 1600, dur = 0.015, vol = 0.13, type = 'bandpass', delay = 0, Q = 2.0) {
+        if (!this.enabled || !this.ctx || !this.inBus || !this.noiseBuf) return;
+        const t = this.ctx.currentTime + delay;
+        const s = this.ctx.createBufferSource(); s.buffer = this.noiseBuf;
+        const f = this.ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = Q;
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(vol, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        s.connect(f).connect(g).connect(this.inBus);
+        s.start(t); s.stop(t + dur + 0.02);
+      }
+
+      playClick() {
+        this.unlock();
+        this.noise(1750, 0.012, 0.12, 'bandpass', 0, 2.2);
+        this.tone(440, 0.022, 'triangle', 0.08, 0, 240);
+      }
+
+      // Smooth weighted latch click + refined silky low-mid motor hum
+      playSpinStart() {
+        this.unlock();
+        this.tone(145, 0.22, 'sine', 0.22, 0, 74);
+        this.tone(215, 0.14, 'triangle', 0.08, 0.02, 110);
+        this.noise(1400, 0.018, 0.14, 'bandpass', 0, 2.0);
+      }
+
+      // Subtle, clean, damped mechanical watch-like ticks
+      startSpinTicks(activeReels = 6) {
+        this.stopSpinTicks();
+        if (!this.enabled || !this.ctx) return;
+        let rem = activeReels;
+        const step = () => {
+          if (!this.tickTimer) return;
+          const r = Math.max(0.28, rem / 6);
+          this.noise(1150 + Math.random() * 180, 0.009, 0.065 * r, 'bandpass', 0, 2.8);
+          this.tickTimer = setTimeout(step, Math.round(64 + (6 - rem) * 10));
+        };
+        this.tickTimer = setTimeout(step, 58);
+        this._setRem = n => { rem = n; if (rem <= 0) this.stopSpinTicks(); };
+      }
+
+      updateSpinTicks(n) { if (this._setRem) this._setRem(n); }
+      stopSpinTicks() { if (this.tickTimer) { clearTimeout(this.tickTimer); this.tickTimer = null; } }
+
+      // Weighty velvet-thud (95–135 Hz sine-triangle punch + crisp damped 1.6–2.4 kHz transient)
+      playReelStop(colIndex = 0) {
+        const base = 95 + colIndex * 8;
+        this.tone(base, 0.10, 'sine', 0.27, 0, 44);
+        this.tone(base * 1.45, 0.048, 'triangle', 0.11, 0, 68);
+        this.noise(1600 + colIndex * 140, 0.016, 0.15, 'bandpass', 0, 2.4);
+      }
+
+      // Resonant warm bronze-and-crystal bell harmonic + tight sub-thump
+      playScatterLand(count = 1) {
+        const root = count === 1 ? 330 : (count === 2 ? 392 : 494);
+        this.tone(80, 0.34, 'sine', 0.28, 0, 44);
+        this.tone(root, 0.44, 'triangle', 0.16, 0);
+        this.tone(root * 2, 0.32, 'sine', 0.10, 0.015);
+        this.noise(1900, 0.018, 0.10, 'bandpass', 0, 2.2);
+      }
+
+      // Dramatic deep rising synth-cello/sub-bass tension drone + warm filtered crackle + pulsing heartbeat
+      startFireAnticipation() {
+        this.stopFireAnticipation();
+        if (!this.enabled || !this.ctx || !this.inBus || !this.noiseBuf) return;
+        const t = this.ctx.currentTime;
+        const drone = this.ctx.createOscillator(), dg = this.ctx.createGain();
+        drone.type = 'sawtooth';
+        drone.frequency.setValueAtTime(62, t);
+        drone.frequency.linearRampToValueAtTime(92, t + 2.4);
+        const dlp = this.ctx.createBiquadFilter(); dlp.type = 'lowpass'; dlp.frequency.value = 340;
+        dg.gain.setValueAtTime(0.01, t); dg.gain.linearRampToValueAtTime(0.11, t + 0.6);
+        drone.connect(dlp).connect(dg).connect(this.inBus); drone.start();
+
+        const src = this.ctx.createBufferSource(); src.buffer = this.noiseBuf; src.loop = true;
+        const bp = this.ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 680; bp.Q.value = 1.2;
+        const fg = this.ctx.createGain();
+        fg.gain.setValueAtTime(0.01, t); fg.gain.linearRampToValueAtTime(0.14, t + 0.5);
+        src.connect(bp).connect(fg).connect(this.inBus); src.start();
+
+        const beatId = setInterval(() => {
+          this.tone(72, 0.16, 'sine', 0.22, 0, 40);
+          this.noise(1800 + Math.random() * 600, 0.012, 0.055, 'bandpass', 0.06, 2.4);
+        }, 310);
+        this.fire = { drone, src, beatId };
+      }
+
+      stopFireAnticipation() {
+        if (!this.fire) return;
+        try { clearInterval(this.fire.beatId); this.fire.src.stop(); this.fire.drone.stop(); } catch (_) {}
+        this.fire = null;
+      }
+
+      playFireMiss() {
+        this.stopFireAnticipation();
+        this.tone(165, 0.28, 'triangle', 0.14, 0, 74);
+      }
+
+      // Crisp satin metallic shimmer + warm chord stab
+      playGoldFlip() {
+        this.tone(587, 0.22, 'triangle', 0.13, 0);
+        this.tone(880, 0.24, 'sine', 0.13, 0.03, 1175);
+        this.noise(2400, 0.02, 0.08, 'bandpass', 0, 2.4);
+      }
+
+      // Warm Rhodes/marimba-infused metallic chime chords climbing in pitch
+      playCascadeWin(step = 1) {
+        const scale = [330, 392, 440, 494, 587, 659, 784, 880];
+        const f = scale[Math.min(scale.length - 1, step - 1)];
+        this.tone(f, 0.26, 'sine', 0.17, 0);
+        this.tone(f * 1.5, 0.28, 'triangle', 0.11, 0.05);
+        this.tone(f * 2, 0.20, 'sine', 0.07, 0.09);
+      }
+
+      playCascadeDrop() {
+        for (let i = 0; i < 3; i++) {
+          const d = i * 0.045;
+          this.tone(105 + i * 16, 0.055, 'sine', 0.14, d, 52);
+          this.noise(1450 + i * 160, 0.013, 0.10, 'bandpass', d, 2.3);
+        }
+      }
+
+      // Warm chord + tasteful coin-clink bursts on Big/Mega/Epic wins
+      playBigWin() {
+        [330, 415, 494, 659].forEach((f, i) => {
+          this.tone(f, 0.5, 'triangle', 0.15, i * 0.09);
+          this.tone(f * 0.5, 0.44, 'sine', 0.14, i * 0.09);
+        });
+        for (let i = 0; i < 6; i++) {
+          this.tone(2100 + (i % 3) * 280, 0.06, 'sine', 0.06, 0.15 + i * 0.085);
+        }
+      }
+
+      playWheelTick() {
+        this.noise(1650, 0.012, 0.12, 'bandpass', 0, 2.6);
+        this.tone(500, 0.02, 'triangle', 0.08, 0, 290);
+      }
+
+      playTestSequence() {
+        this.unlock();
+        this.playSpinStart();
+        setTimeout(() => this.startSpinTicks(6), 160);
+        setTimeout(() => { this.stopSpinTicks(); this.playReelStop(3); }, 720);
+        setTimeout(() => this.playCascadeWin(3), 980);
+      }
+    }
+    const audio = new TactileVelvetAudio();
+
+    /* =========================================================================
+       5. ISOLATED ASYNC ENGINE: SlotEngine (CALIBRATED ~96.2% RTP)
+       ========================================================================= */
+    const SlotEngine = {
+      pickSym(col) {
+        const wts = REEL_WEIGHTS[col];
+        let r = Math.random() * REEL_WT_SUMS[col];
+        for (const [sym, w] of wts) {
+          if (r < w) return sym;
+          r -= w;
+        }
+        return 'J';
+      },
+
+      // Strictly excludes 'scatter' — used by the conveyor-belt animator during spinning
+      pickDecoySym(col) {
+        return this.pickSym(col);
+      },
+
+      genGrid({ ante = false, isFS = false, forceFS = false, forceFire = null } = {}) {
+        const scProb = isFS ? 0.055 : (ante ? 0.086 : 0.066);
+        const gChanceBase = isFS ? 0.38 : 0.28;
+        const g = [];
+        for (let c = 0; c < 6; c++) {
+          const col = [], h = ROW_COUNTS[c];
+          for (let r = 0; r < h; r++) {
+            const sym = this.pickSym(c);
+            const gold = (c === 2 || c === 3) && REGULAR.includes(sym) && Math.random() < gChanceBase;
+            col.push({ sym, gold });
+          }
+          if (Math.random() < scProb) col[Math.floor(Math.random() * h)] = { sym: 'scatter', gold: false };
+          g.push(col);
+        }
+        if (forceFS) {
+          for (let c = 0; c < 6; c++) for (let r = 0; r < ROW_COUNTS[c]; r++) if (g[c][r].sym === 'scatter') g[c][r].sym = 'J';
+          [0, 2, 4].forEach(c => { g[c][Math.floor(Math.random() * ROW_COUNTS[c])] = { sym: 'scatter', gold: false }; });
+        } else if (forceFire) {
+          for (let c = 0; c < 6; c++) for (let r = 0; r < ROW_COUNTS[c]; r++) if (g[c][r].sym === 'scatter') g[c][r].sym = 'J';
+          g[0][Math.floor(Math.random() * ROW_COUNTS[0])] = { sym: 'scatter', gold: false };
+          g[2][Math.floor(Math.random() * ROW_COUNTS[2])] = { sym: 'scatter', gold: false };
+          if (forceFire === 'hit' || (forceFire === 'random' && Math.random() < 0.5)) {
+            g[4][Math.floor(Math.random() * ROW_COUNTS[4])] = { sym: 'scatter', gold: false };
+          }
+        }
+        return g;
+      },
+
+      cloneGrid(g) { return g.map(col => col.map(c => c ? { ...c } : null)); },
+
+      evalWays(grid, bet, mult) {
+        const seen = new Set(), wins = [], winSet = new Set();
+        for (let r = 0; r < ROW_COUNTS[0]; r++) {
+          const s = grid[0][r]?.sym;
+          if (!s || !REGULAR.includes(s) || seen.has(s)) continue;
+          seen.add(s);
+          const counts = [], coords = [];
+          for (let c = 0; c < 6; c++) {
+            let cnt = 0; const cc = [];
+            for (let rr = 0; rr < ROW_COUNTS[c]; rr++) {
+              const cell = grid[c][rr];
+              if (cell && (cell.sym === s || cell.sym === 'wild')) { cnt++; cc.push({ c, r: rr }); }
+            }
+            if (cnt > 0) { counts.push(cnt); coords.push(...cc); } else break;
+          }
+          if (counts.length >= 3) {
+            const ways = counts.reduce((a, b) => a * b, 1);
+            const payX = PAYTABLE[s][counts.length - 3];
+            const win = Math.round(payX * bet * ways * mult);
+            wins.push({ sym: s, reels: counts.length, ways, payX, mult, win, coords });
+            coords.forEach(p => winSet.add(`${p.c},${p.r}`));
+          }
+        }
+        return { wins, winCoords: [...winSet].map(k => { const [c, r] = k.split(',').map(Number); return { c, r }; }) };
+      },
+
+      resolveGrid(grid, bet, isFS) {
+        const gChanceBase = isFS ? 0.38 : 0.28;
+        const cascades = [];
+        let activeMult = isFS ? 8 : 1, totalWin = 0, guard = 0;
+        const maxCap = bet * 5000;
+
+        while (guard++ < 18 && totalWin < maxCap) {
+          const { wins, winCoords } = this.evalWays(grid, bet, activeMult);
+          if (!wins.length) break;
+          let stepSum = wins.reduce((a, w) => a + w.win, 0);
+          if (totalWin + stepSum > maxCap) stepSum = maxCap - totalWin;
+          totalWin += stepSum;
+
+          const goldFlips = [], removed = [];
+          for (const { c, r } of winCoords) {
+            const cell = grid[c][r];
+            if (cell && cell.gold && REGULAR.includes(cell.sym)) {
+              goldFlips.push({ c, r });
+              grid[c][r] = { sym: 'wild', gold: false };
+            } else { removed.push({ c, r }); grid[c][r] = null; }
+          }
+          const drops = [];
+          for (let c = 0; c < 6; c++) {
+            const h = ROW_COUNTS[c], next = Array(h).fill(null); let w = h - 1;
+            for (let r = h - 1; r >= 0; r--) {
+              if (grid[c][r] !== null) { next[w] = grid[c][r]; if (w !== r) drops.push({ c, r: w, dist: w - r }); w--; }
+            }
+            for (let r = w; r >= 0; r--) {
+              const sym = this.pickSym(c);
+              next[r] = { sym, gold: (c === 2 || c === 3) && REGULAR.includes(sym) && Math.random() < gChanceBase };
+              drops.push({ c, r, dist: w + 1 });
+            }
+            grid[c] = next;
+          }
+          const nextMult = Math.min(1024, activeMult * 2);
+          cascades.push({ step: guard, multUsed: activeMult, nextMult, wins, stepSum, winCoords, goldFlips, removed, drops, gridAfter: this.cloneGrid(grid) });
+          activeMult = nextMult;
+        }
+        return { cascades, totalWin };
+      },
+
+      async requestSpin(bet, options = {}) {
+        const { ante = false, isFS = false, forceFS = false, forceFire = null } = options;
+        const grid = this.genGrid({ ante, isFS, forceFS, forceFire });
+        let modEvent = false, wheelEvent = false, safeEvent = false;
+
+        let scCnt = 0;
+        for (let c = 0; c < 6; c++) for (let r = 0; r < ROW_COUNTS[c]; r++) if (grid[c][r].sym === 'scatter') scCnt++;
+
+        // Check if initial base spin is a losing spin for Syndicate Strike (1.8%)
+        const preEval = (!isFS && !forceFS && !forceFire && scCnt < 3) ? this.evalWays(grid, bet, 1) : null;
+        if (preEval && preEval.wins.length === 0 && Math.random() < 0.018) {
+          modEvent = true;
+          grid[2][Math.floor(Math.random() * ROW_COUNTS[2])] = { sym: 'wild', gold: false };
+          grid[3][Math.floor(Math.random() * ROW_COUNTS[3])] = { sym: 'wild', gold: false };
+        }
+
+        const initialGrid = this.cloneGrid(grid);
+        const { cascades, totalWin } = this.resolveGrid(grid, bet, isFS);
+
+        let scAfter = 0;
+        for (let c = 0; c < 6; c++) for (let r = 0; r < ROW_COUNTS[c]; r++) if (grid[c][r].sym === 'scatter') scAfter++;
+        const awardedFS = scAfter >= 3 ? 10 + (scAfter - 3) * 2 : 0;
+
+        if (!isFS && !forceFS && !forceFire && awardedFS === 0 && !modEvent) {
+          const ev = Math.random();
+          if (ev < 0.0032) wheelEvent = true;
+          else if (ev < 0.0054) safeEvent = true;
+        }
+
+        return { initialGrid, cascades, totalWin, awardedFS, scAfter, modEvent, wheelEvent, safeEvent };
+      },
+
+      // Live 5,000-spin asynchronous RTP verifier using the EXACT same math
+      async simulateRTP(totalSpins = 5000, onProgress = () => {}) {
+        const bet = 100;
+        let wagered = 0, baseWin = 0, fsWin = 0, secWin = 0;
+        let hits = 0, fsCount = 0;
+        const chunk = 250;
+
+        const runFS = (startSpins) => {
+          let left = startSpins, sum = 0;
+          while (left > 0) {
+            left--;
+            const g = this.genGrid({ isFS: true });
+            const { totalWin } = this.resolveGrid(g, bet, true);
+            sum += totalWin;
+            let sc = 0;
+            for (let c = 0; c < 6; c++) for (let r = 0; r < ROW_COUNTS[c]; r++) if (g[c][r].sym === 'scatter') sc++;
+            if (sc >= 3) left += 10 + (sc - 3) * 2;
+          }
+          return sum;
+        };
+
+        for (let i = 0; i < totalSpins; i += chunk) {
+          const end = Math.min(totalSpins, i + chunk);
+          for (let s = i; s < end; s++) {
+            wagered += bet;
+            const res = await this.requestSpin(bet, { ante: false, isFS: false });
+            baseWin += res.totalWin;
+            if (res.totalWin > 0) hits++;
+            if (res.awardedFS > 0) {
+              fsCount++;
+              fsWin += runFS(res.awardedFS);
+            } else if (res.wheelEvent) {
+              const seg = WHEEL_SEGS[Math.floor(Math.random() * WHEEL_SEGS.length)];
+              if (seg.t === 'fs') { fsCount++; fsWin += runFS(seg.v); }
+              else secWin += bet * seg.v;
+            } else if (res.safeEvent) {
+              const tiers = [5, 5, 5, 8, 8, 15, 40];
+              secWin += bet * tiers[Math.floor(Math.random() * tiers.length)];
+            }
+          }
+          onProgress(end / totalSpins);
+          await sleep(0);
+        }
+
+        const totalWon = baseWin + fsWin + secWin;
+        return {
+          totalRTP: (totalWon / wagered) * 100,
+          baseRTP: (baseWin / wagered) * 100,
+          fsRTP: (fsWin / wagered) * 100,
+          secRTP: (secWin / wagered) * 100,
+          hitRate: (hits / totalSpins) * 100,
+          avgBonus: fsCount > 0 ? (fsWin / fsCount) / bet : 0,
+          fsCount
+        };
+      }
+    };
+
+    /* =========================================================================
+       6. STATE & PERSISTENCE
+       ========================================================================= */
+    const STORE_KEY = 'dusk_syndicate_v1';
+    const defaultState = {
+      balance: 10000, bet: 100, ante: false, speed: 'normal',
+      muted: false, vol: 80, spins: 0, wins: 0, wagered: 0, won: 0, maxWin: 0, history: []
+    };
+    let state = (() => {
+      try {
+        const p = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+        return { ...defaultState, ...p, history: Array.isArray(p.history) ? p.history.slice(0, 40) : [] };
+      } catch { return { ...defaultState, history: [] }; }
+    })();
+
+    let busy = false, slamReq = false, autoLeft = 0, fireTestMode = 'hit', inFireAnt = false;
+    let fsState = { active: false, left: 0, total: 0, winSum: 0 };
+    let currentGrid = SlotEngine.genGrid({});
+    let colEls = [], stripEls = [];
+
+    const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {} };
+    const fmt = n => Math.round(n).toLocaleString('ru-RU');
+    const spinCost = () => state.ante ? Math.round(state.bet * 1.25) : state.bet;
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.add('show');
+      clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+    function setReceipt(html, win = false) {
+      const el = document.getElementById('receipt');
+      el.innerHTML = html; el.classList.toggle('win', win);
+    }
+
+    /* =========================================================================
+       7. AMBIENT DUST/EMBER CANVAS & FIERY ANTICIPATION OVERLAY
+       ========================================================================= */
+    const ambC = document.getElementById('ambient-canvas');
+    const ambCtx = ambC.getContext('2d');
+    const fireC = document.getElementById('fire-canvas');
+    const fireCtx = fireC.getContext('2d');
+    const dust = [];
+    let fireColIdx = -1, fireHeat = 0, sparks = [];
+
+    function resizeCanvases() {
+      ambC.width = window.innerWidth * 1.24; ambC.height = window.innerHeight * 1.24;
+      fireC.width = window.innerWidth; fireC.height = window.innerHeight;
+    }
+    window.addEventListener('resize', () => { resizeCanvases(); renderStaticGrid(currentGrid); });
+
+    function startFXLoops() {
+      for (let i = 0; i < 24; i++) {
+        dust.push({
+          x: Math.random() * ambC.width, y: Math.random() * ambC.height,
+          r: 1.2 + Math.random() * 2.8, vx: (Math.random() - 0.5) * 0.22,
+          vy: -0.18 - Math.random() * 0.32, a: 0.15 + Math.random() * 0.3,
+          c: Math.random() < 0.72 ? '242,213,148' : '255,107,53'
+        });
+      }
+      const tick = () => {
+        ambCtx.clearRect(0, 0, ambC.width, ambC.height);
+        for (const d of dust) {
+          d.x += d.vx; d.y += d.vy;
+          if (d.y < -10) { d.y = ambC.height + 10; d.x = Math.random() * ambC.width; }
+          ambCtx.fillStyle = `rgba(${d.c}, ${d.a})`;
+          ambCtx.beginPath(); ambCtx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ambCtx.fill();
+        }
+
+        fireCtx.clearRect(0, 0, fireC.width, fireC.height);
+        if (fireColIdx >= 0 && colEls[fireColIdx]) {
+          const rect = colEls[fireColIdx].getBoundingClientRect();
+          const intensity = 0.68 + fireHeat * 0.85;
+          [rect.left, rect.right].forEach((sx, si) => {
+            for (let y = rect.bottom; y >= rect.top - 8; y -= 14) {
+              const wob = Math.sin(performance.now() * 0.02 + y * 0.1 + si) * (6 + fireHeat * 11);
+              const r = (8 + Math.random() * 9) * intensity;
+              fireCtx.fillStyle = Math.random() < 0.3 ? 'rgba(255,238,180,0.85)' : (Math.random() < 0.52 ? 'rgba(217,56,72,0.82)' : 'rgba(255,107,53,0.8)');
+              fireCtx.beginPath(); fireCtx.arc(sx + wob * 0.3, y - Math.random() * 9, r * 0.48, 0, Math.PI * 2); fireCtx.fill();
+            }
+          });
+          for (let i = 0; i < 4; i++) {
+            sparks.push({ x: rect.left + Math.random() * rect.width, y: rect.bottom - Math.random() * rect.height * 0.5, vx: (Math.random() - 0.5) * 3.0, vy: -2.2 - Math.random() * 4.0, s: 2 + Math.random() * 2.6, c: Math.random() < 0.55 ? '#f2d594' : '#ff6b35', life: 0.9 });
+          }
+        }
+        sparks = sparks.filter(p => p.life > 0);
+        for (const p of sparks) {
+          p.x += p.vx; p.y += p.vy; p.vy += 0.04; p.life -= 0.022;
+          fireCtx.save(); fireCtx.globalAlpha = Math.max(0, p.life); fireCtx.fillStyle = p.c;
+          fireCtx.beginPath(); fireCtx.arc(p.x, p.y, p.s, 0, Math.PI * 2); fireCtx.fill(); fireCtx.restore();
+        }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+
+    function burstSparks(count = 70, x = fireC.width / 2, y = fireC.height * 0.45) {
+      const cols = ['#f2d594', '#d8b46c', '#ff6b35', '#d93848'];
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2, sp = 2.0 + Math.random() * 7.5;
+        sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 2.0, s: 1.8 + Math.random() * 2.8, c: cols[i % cols.length], life: 1 });
+      }
+    }
+
+    /* =========================================================================
+       8. CONVEYOR-BELT REEL ENGINE (ZERO SPOILERS FOR 3RD SCATTER)
+       ========================================================================= */
+    function setCamera(scale = 1, originX = 50) {
+      const cs = document.getElementById('camera-stage');
+      cs.style.transformOrigin = `${originX}% 46%`;
+      cs.style.transform = `translate3d(0, 0, 0) scale(${scale})`;
+    }
+    function buildMultTrack() {
+      document.getElementById('mult-track').innerHTML = MULT_STEPS.map(m => `<div class="m-chip" data-m="${m}">×${m}</div>`).join('');
+      setActiveMult(1);
+    }
+    function setActiveMult(m) {
+      document.querySelectorAll('#mult-track .m-chip').forEach(el => {
+        const v = Number(el.dataset.m);
+        el.classList.toggle('active', v === m);
+        el.classList.toggle('passed', v < m);
+      });
+    }
+    function buildReels() {
+      const row = document.getElementById('reels-row');
+      row.innerHTML = ''; colEls = []; stripEls = [];
+      for (let c = 0; c < 6; c++) {
+        const col = document.createElement('div'); col.className = 'reel-col';
+        const strip = document.createElement('div'); strip.className = 'reel-strip';
+        col.appendChild(strip); row.appendChild(col);
+        colEls.push(col); stripEls.push(strip);
+      }
+      renderStaticGrid(currentGrid);
+    }
+    function getMetrics() {
+      const w = document.getElementById('reels-row').clientWidth || 320;
+      const colW = (w - 15) / 6;
+      const maxH = Math.max(52, Math.floor((window.innerHeight - 305) / 5));
+      const cellH = Math.max(50, Math.min(maxH, Math.round(colW * 1.25)));
+      return { gap: 3, cellH, step: cellH + 3 };
+    }
+    function makeSlotEl(cell, cellH) {
+      const sl = document.createElement('div'); sl.className = 'sym-slot'; sl.style.height = `${cellH}px`;
+      const card = document.createElement('div');
+      card.className = `sym-card${cell.gold ? ' gold-frame' : ''}`;
+      const img = document.createElement('img');
+      img.alt = cell.sym;
+      img.src = getSymSrc(cell.sym);
+      card.appendChild(img);
+      sl.appendChild(card);
+      return sl;
+    }
+    function renderStaticGrid(grid, drops = null) {
+      const { gap, cellH } = getMetrics();
+      const dMap = new Map();
+      if (drops) drops.forEach(d => dMap.set(`${d.c},${d.r}`, d.dist));
+      for (let c = 0; c < 6; c++) {
+        const h = ROW_COUNTS[c];
+        colEls[c].style.height = `${h * cellH + (h - 1) * gap}px`;
+        colEls[c].classList.remove('dim-ant', 'fire-active');
+        const strip = stripEls[c];
+        strip.classList.remove('spinning-blur');
+        strip.style.transition = 'none'; strip.style.transform = 'translate3d(0, 0, 0)'; strip.style.gap = `${gap}px`;
+        strip.innerHTML = '';
+        for (let r = 0; r < h; r++) {
+          const sl = makeSlotEl(grid[c][r], cellH);
+          if (dMap.has(`${c},${r}`)) {
+            sl.style.setProperty('--t-from', `-${dMap.get(`${c},${r}`) * 100}%`);
+            sl.style.setProperty('--t-dur', `${state.speed === 'fast' ? 210 : 360}ms`);
+            sl.classList.add('tumble-in');
+          }
+          strip.appendChild(sl);
+        }
+      }
+    }
+    const getSlotEl = (c, r) => stripEls[c]?.children[r] || null;
+
+    class ReelColumnAnimator {
+      constructor(colIdx, stripEl, rows, cellH, gap) {
+        this.colIdx = colIdx;
+        this.stripEl = stripEl;
+        this.rows = rows;
+        this.cellH = cellH;
+        this.gap = gap;
+        this.step = cellH + gap;
+        this.state = 'idle'; // 'spinning' | 'landing' | 'bouncing' | 'done'
+        this.speed = 2100;   // px/sec
+        this.offset = 0;     // 0 .. step
+        this.landQueue = [];
+        this.landRemaining = 0;
+        this.bounceT = 0;
+        this.onLanded = null;
+      }
+
+      start(initialCells, speedPx = 2100) {
+        this.speed = speedPx;
+        this.state = 'spinning';
+        this.offset = 0;
+        this.stripEl.style.transition = 'none';
+        this.stripEl.style.gap = `${this.gap}px`;
+        this.stripEl.classList.add('spinning-blur');
+        this.stripEl.innerHTML = '';
+        // 1 hidden top buffer cell + rows visible cells + 1 bottom buffer cell
+        const topDecoy = { sym: SlotEngine.pickDecoySym(this.colIdx), gold: false };
+        this.stripEl.appendChild(makeSlotEl(topDecoy, this.cellH));
+        for (let r = 0; r < this.rows; r++) {
+          this.stripEl.appendChild(makeSlotEl(initialCells[r], this.cellH));
+        }
+        const botDecoy = { sym: SlotEngine.pickDecoySym(this.colIdx), gold: false };
+        this.stripEl.appendChild(makeSlotEl(botDecoy, this.cellH));
+        this.stripEl.style.transform = `translate3d(0, ${-this.step}px, 0)`;
+      }
+
+      setSpeed(speedPx) { this.speed = speedPx; }
+
+      triggerLanding(finalCells, onLanded) {
+        if (this.state !== 'spinning') return;
+        this.state = 'landing';
+        this.onLanded = onLanded;
+        // Queue bottom-to-top [row N-1 ... row 0] so row 0 lands at the top visible slot
+        this.landQueue = [];
+        for (let r = this.rows - 1; r >= 0; r--) this.landQueue.push(finalCells[r]);
+        // +1 step so finalCells[0] scrolls out of the hidden top buffer into visible slot 0
+        this.landRemaining = this.rows + 1;
+        // Ensure fast ~280-340ms total drop time regardless of row height
+        this.speed = Math.max(2500, ((this.rows + 1) * this.step) / 0.30);
+      }
+
+      update(dt) {
+        if (this.state === 'done' || this.state === 'idle') return;
+        if (this.state === 'spinning' || this.state === 'landing') {
+          this.offset += this.speed * dt;
+          while (this.offset >= this.step) {
+            this.offset -= this.step;
+            // Remove bottom recycled cell
+            if (this.stripEl.lastChild) this.stripEl.removeChild(this.stripEl.lastChild);
+            if (this.state === 'landing') {
+              if (this.landQueue.length > 0) {
+                const nextCell = this.landQueue.shift();
+                this.stripEl.insertBefore(makeSlotEl(nextCell, this.cellH), this.stripEl.firstChild);
+              } else {
+                // One extra decoy in the hidden top buffer while the final row reaches slot 0
+                this.stripEl.insertBefore(makeSlotEl({ sym: SlotEngine.pickDecoySym(this.colIdx), gold: false }, this.cellH), this.stripEl.firstChild);
+              }
+              this.landRemaining--;
+              if (this.landRemaining <= 0) {
+                // Strip children are now: [hiddenTop, finalRow0, ..., finalRowN-1, hiddenBot]
+                // Remove hiddenTop and hiddenBot so visible rows sit cleanly at y=0
+                if (this.stripEl.firstChild) this.stripEl.removeChild(this.stripEl.firstChild);
+                while (this.stripEl.children.length > this.rows) this.stripEl.removeChild(this.stripEl.lastChild);
+                this.stripEl.classList.remove('spinning-blur');
+                this.state = 'bouncing';
+                this.bounceT = 0;
+                this.stripEl.style.transform = 'translate3d(0, 0, 0)';
+                if (this.onLanded) { const cb = this.onLanded; this.onLanded = null; cb(); }
+                return;
+              }
+            } else {
+              // Infinite decoy recycling — NEVER contains 'scatter'
+              const decoy = { sym: SlotEngine.pickDecoySym(this.colIdx), gold: false };
+              this.stripEl.insertBefore(makeSlotEl(decoy, this.cellH), this.stripEl.firstChild);
+            }
+          }
+          this.stripEl.style.transform = `translate3d(0, ${-this.step + this.offset}px, 0)`;
+        } else if (this.state === 'bouncing') {
+          this.bounceT += dt;
+          const dur = 0.16;
+          const p = Math.min(1, this.bounceT / dur);
+          // Smooth continuous overshoot bounce: 0px -> +10px -> -2.5px -> 0px
+          const y = p < 0.65
+            ? Math.sin((p / 0.65) * Math.PI) * 10
+            : -Math.sin(((p - 0.65) / 0.35) * Math.PI) * 2.5;
+          this.stripEl.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
+          if (p >= 1) {
+            this.stripEl.style.transform = 'translate3d(0, 0, 0)';
+            this.state = 'done';
+          }
+        }
+      }
+    }
+
+    async function animateSpin(targetGrid) {
+      const { gap, cellH } = getMetrics();
+      const sp = state.speed;
+      const baseWait = sp === 'fast' ? 420 : (sp === 'heavy' ? 1200 : 880);
+      const stagger  = sp === 'fast' ? 180 : (sp === 'heavy' ? 460  : 340);
+      const spinSpeed = sp === 'fast' ? 3000 : (sp === 'heavy' ? 1750 : 2150);
+      const scCols = targetGrid.map(col => col.some(x => x.sym === 'scatter'));
+      let landedSc = 0, fireActive = false;
+
+      const anims = [];
+      for (let c = 0; c < 6; c++) {
+        colEls[c].classList.remove('dim-ant', 'fire-active');
+        const a = new ReelColumnAnimator(c, stripEls[c], ROW_COUNTS[c], cellH, gap);
+        a.start(currentGrid[c], spinSpeed);
+        anims.push(a);
+      }
+
+      let rafRunning = true, lastT = performance.now();
+      const loop = (now) => {
+        if (!rafRunning) return;
+        const dt = Math.min(0.05, (now - lastT) / 1000);
+        lastT = now;
+        for (let c = 0; c < 6; c++) anims[c].update(dt);
+        requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+
+      audio.startSpinTicks(6);
+
+      const landReel = (c) => new Promise(res => {
+        anims[c].triggerLanding(targetGrid[c], () => res());
+      });
+
+      const waitMs = async (ms, allowSlam = true) => {
+        const t0 = performance.now();
+        while (performance.now() - t0 < ms) {
+          if (allowSlam && slamReq) break;
+          await sleep(25);
+        }
+      };
+
+      for (let c = 0; c < 6; c++) {
+        if (fireActive && !slamReq) {
+          inFireAnt = true;
+          fireColIdx = c; fireHeat = 0.22;
+          colEls[c].classList.remove('dim-ant');
+          colEls[c].classList.add('fire-active');
+          anims[c].setSpeed(3100);
+          setCamera(1.13, 18 + (c / 5) * 64);
+          audio.startFireAnticipation();
+
+          const fireDur = 1900;
+          const t0 = performance.now();
+          while (performance.now() - t0 < fireDur) {
+            if (slamReq && performance.now() - t0 > 450) break;
+            fireHeat = Math.min(1, (performance.now() - t0) / fireDur);
+            await sleep(35);
+          }
+          await landReel(c);
+          colEls[c].classList.remove('fire-active');
+        } else {
+          await waitMs(c === 0 ? baseWait : stagger, true);
+          await landReel(c);
+        }
+
+        audio.playReelStop(c);
+        audio.updateSpinTicks(5 - c);
+        hImpact(c === 5 ? 'medium' : 'light');
+
+        if (scCols[c]) {
+          landedSc++;
+          audio.playScatterLand(landedSc);
+          for (let r = 0; r < ROW_COUNTS[c]; r++) {
+            if (targetGrid[c][r].sym === 'scatter') getSlotEl(c, r)?.classList.add('sc-lit');
+          }
+          if (landedSc === 2 && c < 5 && !slamReq) {
+            fireActive = true;
+            audio.stopSpinTicks();
+            document.getElementById('heat-vignette').classList.add('active');
+            for (let k = 0; k < 6; k++) if (!scCols[k] || k > c) colEls[k].classList.add('dim-ant');
+            burstSparks(65);
+            await sleep(320);
+          } else if (landedSc >= 3 && fireActive) {
+            audio.stopFireAnticipation();
+            fireColIdx = -1;
+            const cs = document.getElementById('camera-stage');
+            cs.classList.add('shake'); setTimeout(() => cs.classList.remove('shake'), 420);
+            setCamera(1.18, 50);
+            burstSparks(120);
+            await sleep(560);
+            fireActive = false;
+            document.getElementById('heat-vignette').classList.remove('active');
+            setCamera(1, 50);
+            // Rapidly land any remaining reels after 3rd scatter hits
+            for (let k = c + 1; k < 6; k++) {
+              colEls[k].classList.remove('dim-ant');
+              await landReel(k);
+              audio.playReelStop(k);
+            }
+            break;
+          }
+        } else if (fireActive && c === 5) {
+          audio.playFireMiss();
+        }
+      }
+
+      await sleep(180);
+      rafRunning = false;
+      audio.stopSpinTicks(); audio.stopFireAnticipation();
+      fireColIdx = -1; fireHeat = 0; inFireAnt = false;
+      document.getElementById('heat-vignette').classList.remove('active');
+      setCamera(1, 50);
+      currentGrid = SlotEngine.cloneGrid(targetGrid);
+      for (let c = 0; c < 6; c++) {
+        colEls[c].classList.remove('dim-ant', 'fire-active');
+        stripEls[c].classList.remove('spinning-blur');
+        stripEls[c].style.transform = 'translate3d(0, 0, 0)';
+      }
+    }
+
+    async function showRibbon(text) {
+      const el = document.getElementById('event-ribbon');
+      el.textContent = text; el.classList.add('show');
+      await sleep(920); el.classList.remove('show');
+    }
+    function spawnFloat(coords, text) {
+      const avgC = coords.reduce((a, p) => a + p.c, 0) / coords.length;
+      const el = document.createElement('div');
+      el.className = 'float-win tabular';
+      el.style.left = `${((avgC + 0.5) / 6) * 100}%`; el.style.top = '46%';
+      el.textContent = text;
+      document.getElementById('pop-layer').appendChild(el);
+      setTimeout(() => el.remove(), 1060);
+    }
+
+    /* =========================================================================
+       9. BONUS ACTIVITIES & CELEBRATION
+       ========================================================================= */
+    const openModal = id => document.getElementById(id).classList.add('open');
+    const closeModal = id => document.getElementById(id).classList.remove('open');
+
+    function showBanner(title, big, desc) {
+      return new Promise(res => {
+        document.getElementById('bn-title').textContent = title;
+        document.getElementById('bn-big').textContent = big;
+        document.getElementById('bn-desc').textContent = desc;
+        openModal('modal-banner'); audio.playBigWin(); hNotify('success');
+        const btn = document.getElementById('btn-bn-ok');
+        const ok = () => { btn.removeEventListener('click', ok); closeModal('modal-banner'); res(); };
+        btn.addEventListener('click', ok);
+      });
+    }
+
+    function showCelebration(amount) {
+      return new Promise(res => {
+        const m = amount / state.bet;
+        document.getElementById('cel-tier').textContent = m >= 50 ? 'EPIC WIN' : (m >= 25 ? 'MEGA WIN' : 'BIG WIN');
+        document.getElementById('cel-amt').textContent = '0';
+        const ov = document.getElementById('celebration');
+        ov.classList.add('show'); audio.playBigWin(); burstSparks(110);
+        let done = false;
+        const t0 = performance.now();
+        const anim = now => {
+          if (done) return;
+          const t = Math.min(1, (now - t0) / 1400);
+          document.getElementById('cel-amt').textContent = fmt(amount * (1 - (1 - t) ** 3));
+          if (t < 1) requestAnimationFrame(anim);
+          else { done = true; setTimeout(() => { if (ov.classList.contains('show')) { ov.classList.remove('show'); res(); } }, 850); }
+        };
+        requestAnimationFrame(anim);
+        ov.onclick = () => {
+          if (!done) { done = true; document.getElementById('cel-amt').textContent = fmt(amount); }
+          else { ov.classList.remove('show'); ov.onclick = null; res(); }
+        };
+      });
+    }
+
+    // 8-sector dark-gold wheel: «Колесо Синдиката» (calibrated ~8.5× avg)
+    const WHEEL_SEGS = [
+      { l: '×3', t: 'm', v: 3, c: '#151926' },   { l: '×5', t: 'm', v: 5, c: '#231822' },
+      { l: '×8', t: 'm', v: 8, c: '#151926' },   { l: '×10', t: 'm', v: 10, c: '#292014' },
+      { l: '×12', t: 'm', v: 12, c: '#151926' }, { l: '×15', t: 'm', v: 15, c: '#2a2112' },
+      { l: '×25', t: 'm', v: 25, c: '#3d161e' }, { l: '+10 FS', t: 'fs', v: 10, c: '#182436' }
+    ];
+    let wheelAngle = 0;
+
+    function launchWheel() {
+      return new Promise(res => {
+        const svg = document.getElementById('wheel-svg');
+        let h = '';
+        for (let i = 0; i < 8; i++) {
+          const a1 = (i * 45 - 90) * Math.PI / 180, a2 = ((i + 1) * 45 - 90) * Math.PI / 180;
+          const mid = (i * 45 + 22.5 - 90) * Math.PI / 180;
+          const tx = 120 + 74 * Math.cos(mid), ty = 120 + 74 * Math.sin(mid);
+          h += `<path d="M120,120 L${120 + 114 * Math.cos(a1)},${120 + 114 * Math.sin(a1)} A114,114 0 0,1 ${120 + 114 * Math.cos(a2)},${120 + 114 * Math.sin(a2)} Z" fill="${WHEEL_SEGS[i].c}" stroke="#d8b46c" stroke-width="1.8"/>`;
+          h += `<text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="middle" fill="#f2d594" font-family="system-ui,Arial,sans-serif" font-size="13" font-weight="800" transform="rotate(${i * 45 + 22.5} ${tx} ${ty})">${WHEEL_SEGS[i].l}</text>`;
+        }
+        svg.innerHTML = h + `<circle cx="120" cy="120" r="20" fill="#0d1018" stroke="#f2d594" stroke-width="2.5"/>`;
+        const btn = document.getElementById('btn-wheel-spin');
+        btn.disabled = false; openModal('modal-wheel');
+        btn.onclick = () => {
+          btn.disabled = true; audio.playClick();
+          const idx = Math.floor(Math.random() * 8), seg = WHEEL_SEGS[idx];
+          wheelAngle = wheelAngle - (wheelAngle % 360) + 360 * 5 + (360 - (idx * 45 + 22.5));
+          let tk = 0; const ti = setInterval(() => { audio.playWheelTick(); if (++tk > 22) clearInterval(ti); }, 155);
+          svg.style.transition = 'transform 3.6s cubic-bezier(0.12, 0.9, 0.22, 1)';
+          svg.style.transform = `rotate(${wheelAngle}deg)`;
+          setTimeout(() => {
+            clearInterval(ti); audio.playBigWin();
+            if (seg.t === 'm' || seg.t === 'wild') {
+              const win = state.bet * seg.v;
+              state.balance += win; state.won += win; if (win > state.maxWin) state.maxWin = win;
+              setReceipt(`Колесо Синдиката (${seg.l}): <strong>+${fmt(win)}</strong>`, true);
+              updateUI(); closeModal('modal-wheel'); res({ chainFS: 0 });
+            } else {
+              setReceipt(`Колесо Синдиката: <strong>+${seg.v} FS «Ночной Раунд»</strong>`, true);
+              updateUI(); closeModal('modal-wheel'); res({ chainFS: seg.v });
+            }
+          }, 3800);
+        };
+      });
+    }
+
+    // 3×3 Obsidian Vault Pick: «Сейф Ночи» (Match-3 tiers: MINI 5×, MINOR 8×, MAJOR 15×, GRAND 40×)
+    function launchSafe() {
+      return new Promise(res => {
+        const tierDefs = [
+          { key: 'MINI', lbl: 'MINI ×5', m: 5, jp: false },
+          { key: 'MINOR', lbl: 'MINOR ×8', m: 8, jp: false },
+          { key: 'MAJOR', lbl: 'MAJOR ×15', m: 15, jp: true },
+          { key: 'GRAND', lbl: 'GRAND ×40', m: 40, jp: true }
+        ];
+        // Weighted outcome selection so average is calibrated
+        const rPick = Math.random();
+        const winTier = rPick < 0.45 ? tierDefs[0] : (rPick < 0.78 ? tierDefs[1] : (rPick < 0.94 ? tierDefs[2] : tierDefs[3]));
+        const others = tierDefs.filter(t => t.key !== winTier.key);
+        const pool = [winTier, winTier, winTier, others[0], others[0], others[1], others[1], others[2], others[2]].sort(() => Math.random() - 0.5);
+
+        const gridEl = document.getElementById('safe-grid');
+        const doneBtn = document.getElementById('btn-safe-done');
+        const totEl = document.getElementById('safe-total');
+        gridEl.innerHTML = ''; doneBtn.classList.add('hidden');
+        const counts = {};
+        let wonAmount = 0, finished = false;
+        totEl.textContent = 'Соберите 3 одинаковых тира';
+
+        for (let i = 0; i < 9; i++) {
+          const box = document.createElement('button');
+          box.className = 'safe-box';
+          box.innerHTML = `<span style="font-size:15px;">◆</span><small style="color:var(--muted);font-size:9px;">ЯЧЕЙКА ${i + 1}</small>`;
+          box.onclick = () => {
+            if (finished || box.classList.contains('opened')) return;
+            const item = pool[i];
+            counts[item.key] = (counts[item.key] || 0) + 1;
+            box.classList.add('opened');
+            if (item.jp) box.classList.add('jackpot');
+            box.innerHTML = `<span style="font-size:11px;">${item.lbl}</span><small>${counts[item.key]}/3</small>`;
+            audio.playGoldFlip(); hImpact('medium');
+            if (counts[item.key] >= 3) {
+              finished = true;
+              wonAmount = state.bet * item.m;
+              totEl.textContent = `${item.lbl} → +${fmt(wonAmount)}`;
+              audio.playBigWin();
+              doneBtn.classList.remove('hidden');
+            }
+          };
+          gridEl.appendChild(box);
+        }
+        openModal('modal-safe');
+        doneBtn.onclick = () => {
+          state.balance += wonAmount; state.won += wonAmount; if (wonAmount > state.maxWin) state.maxWin = wonAmount;
+          setReceipt(`Сейф Ночи: <strong>+${fmt(wonAmount)}</strong>`, true);
+          updateUI(); closeModal('modal-safe'); res();
+        };
+      });
+    }
+
+    /* =========================================================================
+       10. MAIN SPIN LOOP
+       ========================================================================= */
+    async function executeSpin({ buyFS = false, forceFire = null } = {}) {
+      if (busy) { slamReq = true; if (!inFireAnt) audio.playReelStop(5); return; }
+      audio.unlock();
+      const isTest = forceFire !== null;
+      const isFS = !isTest && fsState.active && fsState.left > 0;
+      const cost = isTest ? 0 : (buyFS ? state.bet * 75 : (isFS ? 0 : spinCost()));
+      if (cost > 0 && state.balance < cost) { autoLeft = 0; updateUI(); toast('Недостаточно монет • Нажмите +'); return; }
+
+      busy = true; slamReq = false;
+      audio.playSpinStart(); hImpact('medium');
+      if (cost > 0) { state.balance -= cost; state.wagered += cost; }
+      if (!isTest) state.spins++;
+      if (isFS) { fsState.left--; setReceipt(`Ночной Раунд • Спин <strong>${fsState.total - fsState.left}/${fsState.total}</strong>`); }
+      else { setActiveMult(1); setReceipt(isTest ? '🔥 Тестовый огненный спин…' : 'Барабаны в движении…'); }
+      updateUI();
+
+      try {
+        const res = await SlotEngine.requestSpin(state.bet, { ante: state.ante, isFS, forceFS: buyFS, forceFire });
+        if (res.modEvent) await showRibbon('УДАР СИНДИКАТА');
+        await animateSpin(res.initialGrid);
+
+        const logLines = [];
+        for (const cas of res.cascades) {
+          setActiveMult(cas.multUsed);
+          const ws = new Set(cas.winCoords.map(p => `${p.c},${p.r}`));
+          for (let c = 0; c < 6; c++) for (let r = 0; r < ROW_COUNTS[c]; r++) {
+            const sl = getSlotEl(c, r); if (!sl) continue;
+            sl.classList.toggle('win-hl', ws.has(`${c},${r}`));
+            sl.classList.toggle('dimmed', !ws.has(`${c},${r}`));
+          }
+          const w0 = cas.wins[0];
+          setReceipt(`${SYM_NAMES[w0.sym]} • ${w0.ways} Ways × ${w0.payX} × ×${w0.mult} = <strong>${fmt(w0.win)}</strong>`, true);
+          logLines.push(`#${cas.step}: ${SYM_NAMES[w0.sym]} ×${w0.reels} (${w0.ways} Ways) → ${fmt(w0.win)}`);
+          spawnFloat(cas.winCoords, `+${fmt(cas.stepSum)}`);
+          audio.playCascadeWin(cas.step);
+          await sleep(state.speed === 'fast' ? 340 : 620);
+
+          if (cas.goldFlips.length) {
+            audio.playGoldFlip();
+            for (const gf of cas.goldFlips) {
+              const sl = getSlotEl(gf.c, gf.r);
+              if (sl) {
+                sl.classList.remove('win-hl'); sl.classList.add('flipping');
+                const card = sl.querySelector('.sym-card');
+                card.classList.remove('gold-frame');
+                setTimeout(() => { card.innerHTML = `<img src="${getSymSrc('wild')}" alt="wild"/>`; }, 240);
+              }
+            }
+          }
+          for (const rm of cas.removed) { const sl = getSlotEl(rm.c, rm.r); if (sl) { sl.classList.remove('win-hl'); sl.classList.add('clearing'); } }
+          await sleep(cas.goldFlips.length ? 430 : 250);
+          currentGrid = SlotEngine.cloneGrid(cas.gridAfter);
+          renderStaticGrid(currentGrid, cas.drops);
+          setActiveMult(cas.nextMult);
+          audio.playCascadeDrop();
+          await sleep(state.speed === 'fast' ? 230 : 380);
+        }
+
+        if (!isTest) {
+          if (res.totalWin > 0) {
+            state.balance += res.totalWin; state.won += res.totalWin; state.wins++;
+            if (res.totalWin > state.maxWin) state.maxWin = res.totalWin;
+            if (isFS) fsState.winSum += res.totalWin;
+            updateUI();
+            if (res.totalWin / state.bet >= 10) await showCelebration(res.totalWin);
+          } else if (!isFS) setReceipt('3 600 Ways • Без выигрыша');
+
+          state.history.unshift({ time: new Date().toLocaleTimeString('ru-RU'), num: state.spins, type: isFS ? 'FS' : 'Спин', bet: cost, win: res.totalWin, lines: logLines.length ? logLines : ['Пустой спин'] });
+          if (state.history.length > 40) state.history.length = 40;
+
+          if (res.awardedFS > 0) {
+            autoLeft = 0;
+            if (isFS) { fsState.left += res.awardedFS; fsState.total += res.awardedFS; await showBanner('РЕТРИГГЕР', `+${res.awardedFS} FS`, 'Ночной Раунд продолжается!'); }
+            else { fsState = { active: true, left: res.awardedFS, total: res.awardedFS, winSum: 0 }; document.getElementById('vault-frame').classList.add('bonus-active'); setActiveMult(8); await showBanner('НОЧНОЙ РАУНД', `${res.awardedFS} FS`, 'Стартовый множитель ×8!'); }
+          } else if (res.wheelEvent) {
+            autoLeft = 0;
+            const wr = await launchWheel();
+            if (wr.chainFS) { fsState = { active: true, left: wr.chainFS, total: wr.chainFS, winSum: 0 }; document.getElementById('vault-frame').classList.add('bonus-active'); setActiveMult(8); }
+          } else if (res.safeEvent) {
+            autoLeft = 0;
+            await launchSafe();
+          } else if (isFS && fsState.left <= 0) {
+            const sum = fsState.winSum; fsState.active = false;
+            document.getElementById('vault-frame').classList.remove('bonus-active');
+            await showBanner('РАУНД ЗАВЕРШЁН', `+${fmt(sum)}`, 'Итог серии фриспинов');
+          }
+        } else {
+          setReceipt(res.scAfter >= 3 ? '🔥 Тест: Пойман 3-й SCATTER!' : '🔥 Тест: Промах (огонь погас)', res.scAfter >= 3);
+        }
+      } catch (e) { console.error(e); } finally { busy = false; slamReq = false; save(); updateUI(); }
+
+      if (!isTest && fsState.active && fsState.left > 0) setTimeout(() => { if (!busy) executeSpin(); }, 460);
+      else if (!isTest && autoLeft > 0) { if (autoLeft < 9000) autoLeft--; if (autoLeft > 0) setTimeout(() => { if (!busy && autoLeft > 0) executeSpin(); }, 420); else updateUI(); }
+    }
+
+    /* =========================================================================
+       11. UI & EVENTS
+       ========================================================================= */
+    function updateUI() {
+      document.getElementById('balance-val').textContent = fmt(state.balance);
+      document.getElementById('bet-val').textContent = fmt(state.bet);
+      document.getElementById('btn-ante').classList.toggle('on', state.ante);
+      document.querySelectorAll('.spd-pill').forEach(b => b.classList.toggle('active', b.dataset.spd === state.speed));
+      const fp = document.getElementById('fs-pill');
+      if (fsState.active) { fp.classList.remove('hidden'); fp.textContent = `FS ${fsState.total - fsState.left}/${fsState.total}`; } else fp.classList.add('hidden');
+      const sb = document.getElementById('btn-spin');
+      sb.classList.toggle('stop-mode', busy);
+      sb.classList.toggle('auto-mode', !busy && autoLeft > 0);
+      document.getElementById('spin-lbl').textContent = busy ? 'СТОП' : (autoLeft > 0 ? 'АВТО' : 'СПИН');
+      document.getElementById('spin-sub').textContent = busy ? 'ТОРМОЗ' : (autoLeft > 0 ? (autoLeft > 9000 ? '∞' : autoLeft) : fmt(spinCost()));
+      const lock = busy || fsState.active;
+      ['btn-bet-minus', 'btn-bet-plus', 'btn-ante', 'btn-buy'].forEach(id => document.getElementById(id).disabled = lock);
+      const sBtn = document.getElementById('btn-sound');
+      sBtn.classList.toggle('active', !state.muted);
+      sBtn.textContent = !state.muted ? '🔊' : '🔇';
+    }
+
+    function renderInfo() {
+      const list = document.getElementById('paytable-list');
+      list.innerHTML = '';
+      [...REGULAR].reverse().forEach(sym => {
+        const t = PAYTABLE[sym].map(x => fmt(x * state.bet));
+        const row = document.createElement('div'); row.className = 'pt-row';
+        row.innerHTML = `<div class="pt-thumb"><img src="${getSymSrc(sym)}" alt="${sym}"/></div><div><div class="pt-name">${SYM_NAMES[sym]}</div><div class="pt-tiers tabular"><span>3: <b>${t[0]}</b></span><span>4: <b>${t[1]}</b></span><span>5: <b>${t[2]}</b></span><span>6: <b>${t[3]}</b></span></div></div>`;
+        list.appendChild(row);
+      });
+      document.getElementById('st-spins').textContent = fmt(state.spins);
+      document.getElementById('st-hit').textContent = state.spins > 0 ? `${((state.wins / state.spins) * 100).toFixed(1)}%` : '0%';
+      document.getElementById('st-wag').textContent = fmt(state.wagered);
+      document.getElementById('st-won').textContent = fmt(state.won);
+      document.getElementById('st-rtp').textContent = state.wagered > 0 ? `${((state.won / state.wagered) * 100).toFixed(1)}%` : '—';
+      document.getElementById('st-max').textContent = fmt(state.maxWin);
+      document.getElementById('hist-list').innerHTML = state.history.length
+        ? state.history.map(h => `<div class="hist-item tabular"><div class="hist-top"><span>#${h.num} · ${h.time} · ${h.type} (${fmt(h.bet)})</span><span class="${h.win>0?'hist-win':''}">${h.win>0?'+'+fmt(h.win):'0'}</span></div><div class="hist-body">${h.lines.join('<br/>')}</div></div>`).join('')
+        : `<div style="text-align:center;color:var(--muted);font-size:11px;padding:12px;">История пуста.</div>`;
+    }
+
+    function openTab(id) {
+      renderInfo();
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+      ['t-pay', 't-hist', 't-demo'].forEach(t => document.getElementById(t).classList.toggle('hidden', t !== id));
+      openModal('modal-info');
+    }
+
+    document.getElementById('btn-spin').addEventListener('click', () => { if (!busy && autoLeft > 0) { autoLeft = 0; updateUI(); return; } executeSpin(); });
+    document.getElementById('stage-inner').addEventListener('click', () => { if (busy) { slamReq = true; if (!inFireAnt) audio.playReelStop(5); } });
+    document.getElementById('btn-bet-minus').addEventListener('click', () => { const i = BETS.findLastIndex(b => b < state.bet); state.bet = i >= 0 ? BETS[i] : BETS[0]; audio.playClick(); save(); updateUI(); });
+    document.getElementById('btn-bet-plus').addEventListener('click', () => { const i = BETS.findIndex(b => b > state.bet); state.bet = i >= 0 ? BETS[i] : BETS[BETS.length - 1]; audio.playClick(); save(); updateUI(); });
+    document.getElementById('btn-ante').addEventListener('click', () => { state.ante = !state.ante; audio.playClick(); save(); updateUI(); });
+    document.getElementById('btn-refill').addEventListener('click', () => { state.balance += 10000; audio.playCascadeWin(2); save(); updateUI(); toast('+10 000 виртуальных монет'); });
+    document.getElementById('btn-plus-10k').addEventListener('click', () => { state.balance += 10000; audio.playCascadeWin(2); save(); updateUI(); toast('+10 000 виртуальных монет'); });
+    document.getElementById('btn-reset-stats').addEventListener('click', () => { state = { ...defaultState, muted: state.muted, vol: state.vol, history: [] }; save(); updateUI(); renderInfo(); toast('Статистика сброшена'); });
+    document.getElementById('btn-info').addEventListener('click', () => openTab('t-pay'));
+    document.getElementById('btn-hist').addEventListener('click', () => openTab('t-hist'));
+    document.getElementById('btn-buy').addEventListener('click', () => executeSpin({ buyFS: true }));
+    document.getElementById('btn-auto').addEventListener('click', () => { if (autoLeft > 0) { autoLeft = 0; updateUI(); } else openModal('modal-auto'); });
+    document.querySelectorAll('.spd-pill').forEach(b => b.addEventListener('click', () => { state.speed = b.dataset.spd; audio.playClick(); save(); updateUI(); }));
+    document.querySelectorAll('.auto-opt').forEach(b => b.addEventListener('click', () => { autoLeft = Number(b.dataset.auto); closeModal('modal-auto'); updateUI(); if (!busy) executeSpin(); }));
+    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => openTab(b.dataset.tab)));
+    document.querySelectorAll('.tm-btn').forEach(b => b.addEventListener('click', () => { fireTestMode = b.dataset.tm; document.querySelectorAll('.tm-btn').forEach(x => x.classList.toggle('active', x === b)); }));
+    document.getElementById('btn-test-fire').addEventListener('click', () => { closeModal('modal-info'); executeSpin({ forceFire: fireTestMode }); });
+    document.getElementById('btn-sim-rtp').addEventListener('click', async () => {
+      const btn = document.getElementById('btn-sim-rtp');
+      const bar = document.getElementById('rtp-sim-bar');
+      const pct = document.getElementById('rtp-sim-pct');
+      const out = document.getElementById('rtp-sim-out');
+      btn.disabled = true; out.style.display = 'none';
+      bar.style.width = '0%'; pct.textContent = '0%';
+      const r = await SlotEngine.simulateRTP(5000, p => {
+        const v = Math.round(p * 100);
+        bar.style.width = `${v}%`; pct.textContent = `${v}%`;
+      });
+      out.style.display = 'block';
+      out.innerHTML =
+        `<div>Итоговый RTP: <strong style="color:var(--gold-hi);">${r.totalRTP.toFixed(2)}%</strong> · Hit Rate: <strong>${r.hitRate.toFixed(1)}%</strong></div>` +
+        `<div style="color:var(--muted);">База+Удар: ${r.baseRTP.toFixed(1)}% · Фриспины: ${r.fsRTP.toFixed(1)}% · Колесо+Сейф: ${r.secRTP.toFixed(1)}%</div>` +
+        `<div style="color:var(--muted);">Бонусов FS: ${r.fsCount} · Средний бонус: ${r.avgBonus.toFixed(1)}× ставки</div>`;
+      btn.disabled = false;
+    });
+    document.getElementById('btn-sound').addEventListener('click', () => { state.muted = !state.muted; audio.unlock(); audio.setEnabled(!state.muted); save(); updateUI(); });
+    document.getElementById('vol-slider').addEventListener('input', e => { state.vol = Number(e.target.value); document.getElementById('vol-lbl').textContent = `${state.vol}%`; audio.setVolume(state.vol / 100); save(); });
+    document.getElementById('btn-sound-test').addEventListener('click', () => audio.playTestSequence());
+    document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
+    ['touchstart', 'pointerdown', 'click'].forEach(ev => document.addEventListener(ev, () => audio.unlock(), { once: true }));
+
+    window.onload = function () {
+      audio.setEnabled(!state.muted); audio.setVolume(state.vol / 100);
+      document.getElementById('vol-slider').value = state.vol;
+      document.getElementById('vol-lbl').textContent = `${state.vol}%`;
+      initTelegram();
+      resizeCanvases();
+      startFXLoops();
+      buildMultTrack();
+      buildReels();
+      updateUI();
+    };
+  </script>
+</body>
+</html>
